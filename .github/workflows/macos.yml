@@ -4,7 +4,8 @@
 # macOS runners are free. Run by hand (Actions → macOS → Run workflow) with the release tag:
 # the job checks the tag out read-only (a deploy key of that repository), builds the dmg and
 # the updater's .app.tar.gz for both architectures, adds them to the release and rewrites
-# its latest.json with the macOS entries. Nothing of the source is kept or published here.
+# its latest.json with the macOS entries and SHA256SUMS with their checksums. Nothing of the
+# source is kept or published here.
 name: macOS
 
 on:
@@ -94,6 +95,23 @@ jobs:
           merge-multiple: true
       - name: Upload the macOS files
         run: gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber macos/*
+      # One SHA256SUMS covers the whole release (install-macos.sh checks the .app.tar.gz with it).
+      # scripts/release-local.sh publish writes the Windows, Linux and Android lines; this job runs
+      # once for both architectures and merges: lines of the files uploaded above are replaced,
+      # every other line is kept. After the upload, so a hash never names a file not yet there.
+      - name: SHA256SUMS with the macOS files
+        run: |
+          (cd macos && sha256sum -- *) | awk '{ n = $2; sub(/^\*/, "", n); print $1 "  " n }' > macos.sums
+          mkdir sums
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' | grep -qx SHA256SUMS; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern SHA256SUMS --dir sums
+          else
+            : > sums/SHA256SUMS
+          fi
+          { awk 'NR == FNR { mine[$2] = 1; next } { n = $2; sub(/^\*/, "", n) } !(n in mine) { print $1 "  " n }' macos.sums sums/SHA256SUMS
+            cat macos.sums; } | LC_ALL=C sort -k2,2 > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber SHA256SUMS
       - name: latest.json with the macOS entries
         run: |
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern latest.json --dir old

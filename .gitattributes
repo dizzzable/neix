@@ -1,0 +1,2 @@
+# Shell scripts run on macOS and Linux: LF in every checkout.
+*.sh text eol=lf
