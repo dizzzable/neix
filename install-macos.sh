@@ -198,7 +198,7 @@ main() {
     info "Для записи в /Applications нужен пароль администратора." \
       "Writing to /Applications needs an administrator password."
   fi
-  info "Устанавливаю в $DEST…" "Installing to $DEST…"
+  info "Устанавливаю в ${DEST}…" "Installing to ${DEST}…"
   local new="/Applications/.NEIX.app.installing.$$" old="/Applications/.NEIX.app.previous.$$" had_old=0
   if [ -e "$DEST" ]; then had_old=1; fi
   # The new copy goes next to the old one first, so the switch is two renames on one volume.
