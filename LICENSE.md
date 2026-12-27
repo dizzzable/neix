@@ -61,11 +61,10 @@
 
 ## 6. Данные
 
-Правообладатель не собирает данных о Пользователе: у Программы нет учётных записей, аналитики и
-рекламы. Подписки, ключи и настройки хранятся на устройстве Пользователя. Программа обращается к
-серверам и подпискам, которые указал Пользователь, к официальной странице — за обновлениями — и к
-источникам баз маршрутизации. Отчёт для обращений формирует сам Пользователь и сам решает, кому его
-отправить.
+Для загрузки подписок используются обязательный идентификатор устройства (HWID) и маркер установки.
+Проверки Premium, уведомления и подключённые Пользователем сервисы могут требовать передачи
+технических данных. Назначение, получатели данных и настройки описаны в
+[политике конфиденциальности](docs/privacy.md). Пользователь сам решает, кому отправлять отчёт.
 
 ## 7. Ответственность Пользователя
 
@@ -125,10 +124,10 @@ not agree, do not install NEIX and delete it.
 5. **Updates.** NEIX checks the official page for new versions and offers to install them. Updates are
    signed by the Rights Holder; NEIX installs none without a valid signature. Each new version comes with
    its own agreement.
-6. **Data.** The Rights Holder collects no data about the User: no accounts, analytics or ads.
-   Subscriptions, keys and settings stay on the User's device. NEIX contacts the servers and
-   subscriptions the User specifies, the official page for updates, and the sources of routing
-   databases. Support reports are made by the User, who decides whom to send them to.
+6. **Data.** Subscription requests use a required device identifier (HWID) and an installation
+   marker. Premium checks, notifications and services connected by the User may require technical
+   data. The [privacy policy](docs/privacy.md) explains the purposes, recipients and settings.
+   The User decides whom to send support reports to.
 7. **The User's responsibility.** The User is responsible for how NEIX is used and for complying with
    the laws where the User is. VPN services are provided by the providers the User chooses.
 8. **No warranty; limitation of liability.** NEIX is provided **"as is"**, without warranties of any
