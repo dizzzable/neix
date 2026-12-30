@@ -1,0 +1,72 @@
+body{background:radial-gradient(ellipse 75vw 720px at 85% 0,#113b2e88,transparent),#070c0b;--muted:#aab8b3}
+.wrap{width:min(90%,1170px);margin:auto}
+.top{border-bottom:1px solid var(--stroke)}
+.top .wrap{display:flex;align-items:center;gap:24px;min-height:84px;font-size:15px}
+.top .lang{margin-left:auto;color:var(--fg)}
+.top a:last-child{font-weight:550}
+main{display:grid;grid-template-columns:230px minmax(0,770px);gap:7%;padding:68px 0 110px}
+aside{position:sticky;top:42px;align-self:start}
+a{color:var(--accent)}
+a:hover{color:white;text-decoration:underline}
+.back{color:var(--muted);display:block;font-size:15px}
+aside .kicker{margin:56px 0 16px}
+.toc a{display:block;color:#cad3cf;padding:11px 0}
+.toc [aria-current]{color:var(--accent)}
+h1{font-size:clamp(42px,5vw,75px);margin:0 0 26px}
+h2{font-size:clamp(32px,3.8vw,50px);margin:0 0 30px}
+p,li,.checks label{font-size:17px;line-height:1.62}
+p{margin:18px 0}
+.lead{font-size:clamp(17px,1.56vw,21px)}
+section{padding:53px 0;border-top:1px solid var(--stroke);scroll-margin-top:10px}
+article>section:first-of-type{margin-top:54px}
+article{min-width:0;overflow-wrap:anywhere}
+.quick,.formats{display:flex;flex-wrap:wrap;gap:10px;margin:26px 0 0}
+.quick a,.formats button{border:1px solid var(--stroke);border-radius:24px;padding:12px 19px;font-weight:550;font-size:15px}
+.quick a:hover,.formats button:hover{background:#ffffff0d;text-decoration:none}
+.formats [aria-pressed=true],.formats [aria-pressed=true]:hover{background:var(--accent);color:var(--ink)}
+ol{padding-left:26px;margin:0}
+li{padding-left:8px;margin:18px 0;color:#d4dfdb}
+li::marker{font-weight:640;color:var(--accent)}
+code,pre{font:14px/1.62 Consolas,monospace;color:#bcf5dc}
+code{background:#95e8cb10;border-radius:4px;padding:2px 4px}
+.snippet{margin:18px 0 22px;background:#0d1614;border:1px solid var(--stroke);border-radius:18px;overflow:hidden}
+.snippet>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--stroke);padding:4px 20px;gap:10px;font-size:14px;color:var(--muted)}
+.snippet button{font-weight:550;min-height:42px;color:var(--accent)}
+.snippet button:hover{color:white}
+pre{margin:0;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+pre:focus-visible{outline-offset:-3px}
+.notice{padding:6px 0 6px 18px;border-left:2px solid var(--accent)}
+.checks label{display:flex;align-items:flex-start;gap:15px;padding:10px 0;cursor:pointer}
+input{appearance:none;display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:7px;border:1px solid #80bcaa8f;margin:3px 0 0;cursor:pointer}
+input:checked{background:var(--accent);color:#132723}
+input:checked:after{content:"";width:10px;height:5px;border-bottom:2px solid;border-left:2px solid;transform:translateY(-1px) rotate(-45deg)}
+.progress{display:block;color:var(--accent);margin:15px 0 32px}
+summary{font-size:18px}
+@media(max-width:850px){
+ main{display:block;padding:28px 0 60px}
+ aside{position:static;margin-bottom:32px}
+ aside .kicker{margin:34px 0 16px}
+ .toc{display:flex;flex-wrap:wrap;gap:6px 17px}
+ .toc a{font-size:15px;padding:5px 0}
+ .quick:first-of-type{display:none}
+ .top .wrap{min-height:68px;gap:16px;font-size:14px}
+ .brand{width:84px}
+ article>section:first-of-type{margin-top:34px}
+ section{padding:34px 0}
+ p,li,.checks label{font-size:16px}
+ .snippet>div{padding-inline:13px;font-size:13px}
+ pre{padding:14px;font-size:13px}
+ .formats button{font-size:13px;padding:12px}
+ h2{margin-bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.generator{border:1px solid var(--stroke);border-radius:24px;padding:22px;margin:26px 0;background:#7cf0c505}
+.generator h3{margin:0}
+.generator input{display:block;height:auto;min-height:48px;width:100%;margin-top:8px;cursor:text;color:white;padding:13px 15px;border-radius:12px;background:#ffffff06;font:15px Onest;appearance:auto}
+.generator .quick button{padding:12px 19px;border:1px solid var(--stroke);border-radius:24px}
+#generate{background:var(--accent);color:var(--ink);font-weight:550}
+.generator p{font-size:15px}
+.generator p:empty,.download-qr:not([href]){display:none}
+.generated-qr img{display:block;width:min(100%,264px);margin:14px auto;border-radius:9px}
+.download-qr{display:block;text-align:center}

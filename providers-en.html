@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NEIX · Provider documentation</title>
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="providers.css">
+<meta name="description" content="Connect Remnawave or 3x-ui to NEIX, configure response rules, and create an import button.">
+<link rel="canonical" href="https://neix.cc/providers-en.html">
+<link rel="alternate" hreflang="ru" href="https://neix.cc/providers.html">
+<link rel="alternate" hreflang="en" href="https://neix.cc/providers-en.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="NEIX · Provider documentation">
+<meta property="og:description" content="Connect Remnawave or 3x-ui to NEIX, configure response rules, and create an import button.">
+<meta property="og:url" content="https://neix.cc/providers-en.html">
+<meta property="og:image" content="https://neix.cc/guide-en.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://neix.cc/guide-en.jpg">
+</head>
+<body>
+<div id="guide">
+<div class="top"><div class="wrap"><a href="en.html#top"><img class="brand" alt="NEIX" src="assets/brand.svg"></a>
+<a class="lang" href="providers.html">RU</a>
+<a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Premium login ↗</a></div></div>
+<main class="wrap">
+<aside><a class="back" href="en.html#top">← Home</a>
+<div class="kicker">For providers</div>
+<div class="toc"><a href="#remnawave">Remnawave</a><a href="#3x-ui">3x-ui</a><a href="#button">Import button</a><a href="#headers">Headers</a><a href="#premium">Premium · Connect</a><a href="#test">Testing</a></div>
+</aside>
+<article>
+<h1>Integrate NEIX</h1>
+<p class="lead">Choose your panel, configure the subscription response and add an import button to your portal or bot. Basic subscriptions work without Premium or the SDK.</p>
+<div class="quick"><a href="#remnawave">Remnawave ↓</a><a href="#3x-ui">3x-ui ↓</a></div>
+
+<section id="remnawave"><h2>Remnawave</h2><ol><li>Back up your Subscription Response Rules (SRR). Check how NEIX requests are handled. If the current format works, skip to the <a href="#button">import button</a>.</li><li>Choose one option below. Base64 is for server lists. JSON preserves full Xray configurations with routes and balancers.</li><li>Insert one object in the <code>rules</code> array or update the existing NEIX rule. Keep access and device checks above it and general matches below it. Preserve required encryption and custom templates.</li></ol>
+<div class="snippet"><div><span>SRR rule object</span></div><pre tabindex="0" id="rule">{
+  "name": "NEIX",
+  "enabled": true,
+  "operator": "AND",
+  "conditions": [
+    {
+      "headerName": "user-agent",
+      "operator": "STARTS_WITH",
+      "value": "NEIX/",
+      "caseSensitive": true
+    }
+  ],
+  "responseType": "XRAY_BASE64",
+  "responseModifications": {
+    "additionalExtendedClientsRegex": [
+      "^NEIX/"
+    ],
+    "ignoreServeJsonAtBaseSubscription": true
+  }
+}</pre></div><pre tabindex="0">{
+  "name": "NEIX",
+  "enabled": true,
+  "operator": "AND",
+  "conditions": [
+    {
+      "headerName": "user-agent",
+      "operator": "STARTS_WITH",
+      "value": "NEIX/",
+      "caseSensitive": true
+    }
+  ],
+  "responseType": "XRAY_JSON",
+  "responseModifications": {
+    "additionalExtendedClientsRegex": [
+      "^NEIX/"
+    ]
+  }
+}</pre>
+<p>The first matching rule wins. In the SRR tester, try both requests below, then check another client to ensure its response is unchanged. Keep version numbers out of the rule.</p>
+<div class="snippet"><div><span>Android test request</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/0.9.4/Android
+Accept: */*</pre></div>
+<p>Repeat with <code>NEIX/0.9.4/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">SRR reference ↗</a></p></section>
+<section id="3x-ui"><h2>3x-ui</h2><ol><li>In subscription settings, check that the subscription server is enabled (<code>subEnable</code>). Identify its public HTTPS hostname, port and <code>subPath</code>. Use the subscription endpoint separately from your admin login.</li><li>Enable the relevant inbounds and a test client. Check the client’s Sub ID. Reuse it across that subscriber’s servers. Keep each subscriber’s ID distinct.</li><li>Copy the standard per-client subscription URL from your panel. Start with the Base64 list (<code>subEncrypt</code>). Paths vary by installation. A reverse proxy must preserve the path and response headers.</li><li>Use + in NEIX to import the URL. A browser may show an HTML page. The client should receive a list, without <code>?html=1</code> or <code>?view=html</code>. For JSON use the separate panel-generated JSON URL and verify all nodes.</li></ol><div class="snippet"><div><span>Example URL structure</span></div><pre tabindex="0" id="path">https://sub.example.org/your-path/DEMO_SUB_ID</pre></div><p>Replace the domain, path and identifier with your panel values. Field names may differ on older versions. <a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/subscription.mdx" target="_blank" rel="noopener noreferrer">3x-ui subscriptions ↗</a></p></section>
+<section id="button"><h2>Import button</h2><p>Pass the full personal HTTPS URL. Encode it once, including its path and query. NEIX asks the user to confirm the import.</p>
+
+<div class="snippet"><div><span>Sample deep link</span></div><pre tabindex="0" id="deeplink">neix://add/https%3A%2F%2Fsub.example.org%2Fyour-path%2FDEMO_SUB_ID</pre></div>
+<p>Add <code>&lt;div id="apps"&gt;&lt;/div&gt;</code> to the account page. Set <code>subscriptionUrl</code> to the subscriber’s URL supplied by your backend.</p>
+<div class="snippet"><div><span>Portal code · JavaScript</span></div><pre tabindex="0" id="example">function neixButton(subscriptionUrl) {
+  const url = new URL(subscriptionUrl)
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new Error('Expected an HTTPS subscription URL')
+  }
+  const link = document.createElement('a')
+  link.textContent = 'Add to NEIX'
+  link.href = 'neix://add/' + encodeURIComponent(url.href)
+  return link
+}
+
+document.getElementById('apps').append(neixButton(subscriptionUrl))</pre></div>
+<p>Pass the function a URL from the authenticated subscriber portal. Offer the regular HTTPS URL or a QR code as a fallback for bots and browsers that block custom schemes.</p>
+<p class="notice">Subscription links grant access. Keep real client URLs off public pages and out of analytics.</p></section>
+<section id="headers"><h2>Headers</h2><p>Optional HTTP response headers supply the name, account URL, support link and usage. Configure them in your panel or subscription server.</p>
+<div class="snippet"><div><span>Response example</span></div><pre tabindex="0" id="metadata">profile-title: Example VPN
+profile-update-interval: 12
+profile-web-page-url: https://account.example.org/
+support-url: https://example.org/help
+subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expire=1893456000</pre></div>
+<p>Replace sample values. The interval is in hours, usage in bytes and expiration in Unix seconds. Set usage and expiry per subscriber. Avoid duplicate fields if the panel already supplies them.</p></section>
+<section id="premium"><h2>Premium · Connect</h2><ol><li>Sign in to NEIX Premium. Create a service project and verify the host serving subscriptions. Group multiple hosts for the same service under one project.</li><li>Configure branding. A regular portal link only needs <code>profile-web-page-url</code>. Users sign in with the methods supported by your service.</li><li>For automatic sign-in and device linking, also verify the portal host and implement NEIX Connect on the provider backend via SDK or REST. A subscription URL alone does not activate Connect. Keep keys on the server.</li></ol><div class="quick"><a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Premium login ↗</a><a href="https://premium.neix.cc/docs#neix-connect" target="_blank" rel="noopener noreferrer">Connect guide ↗</a></div></section>
+<section id="test"><h2>Testing</h2><p>Use a separate test account and tick each step as you verify it.</p>
+<div class="checks"><label>NEIX imports the subscription with the expected nodes.</label><label>Renaming a test node and refreshing the subscription shows its new name.</label><label>The account link opens the correct site. Usage and expiry match the panel.</label><label>The connection works and other clients still behave as before.</label></div>
+
+<details><summary>HTML or empty list</summary><p>Check URL, account status and format. In Remnawave inspect the first matching SRR and clear any custom User-Agent. In 3x-ui verify Sub ID, path and active inbounds.</p></details>
+<details><summary>HTTP 404 or 429</summary><p>For 404 check the host, path, identifier and access rules. For 429 wait as directed by Retry-After and check refresh frequency.</p></details></section>
+<a class="back" href="en.html#top">← Back to NEIX</a>
+</article></main></div>
+
+<script src="release.js"></script>
+<script src="assets/qr.js"></script>
+<script src="providers.js"></script>
+</body></html>
