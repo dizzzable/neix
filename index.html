@@ -5,9 +5,6 @@
 <title>NEIX — твой клиент на каждый день</title>
 
 <link rel="icon" href="assets/mark.svg">
-<link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="launch.css">
-<link rel="stylesheet" href="experience.css">
 <meta name="description" content="Бесплатный VPN-клиент для Windows, Android, Linux и macOS. Подключите подписку своего провайдера.">
 <link rel="canonical" href="https://neix.cc/">
 <link rel="alternate" hreflang="ru" href="https://neix.cc/">
@@ -22,8 +19,12 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://neix.cc/neix-ru.jpg">
+<link rel="stylesheet" href="landing.css">
+<script src="landing.js" defer blocking="render"></script>
+<link rel="preload" href="assets/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body class="silk" data-launch>
+<body class="silk" data-launch data-format="webp">
 
 <div id="app"><main class="shell"><div style="padding:48px 0"><img class="brand" alt="NEIX" src="assets/brand.svg"><h1 style="font-size:clamp(34px,6vw,78px)">NEIX — твой клиент на каждый день</h1><a href="en.html#top"> EN</a></div><section id="download" class="seen"><div class="kicker">NEIX　/　v0.9.4</div>
 <h2>Скачать NEIX</h2>
@@ -44,14 +45,14 @@
 <a href="providers.html#3x-ui"><strong>3x-ui</strong><span>Сервер подписок, путь и Sub ID</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></a>
 <a href="providers.html#premium"><strong>Premium · Connect</strong><span>Домен, оформление и вход в кабинет</span><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></a>
 </div></section><section class="wide seen" id="updates"><div class="kicker">GitHub Releases</div>
- <h2>История версий</h2><div class="entries"><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.4"><strong>v0.9.4</strong><span>Автовыбор сервера и восстановление VPN · Диагностика · Premium и NEIX Connect · Интерфейс</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.3"><strong>v0.9.3</strong><span>Проверка серверов · VPN и маршруты · Интерфейс и Premium</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.2"><strong>v0.9.2</strong><span>Исправления · NEIX Connect · для участников пилота</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.1"><strong>v0.9.1</strong><span>Личный кабинет и Connect · Уведомления · Исправления</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a></div>
+ <h2>История версий</h2><div class="entries"><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.4"><strong>v0.9.4</strong><span>Автовыбор сервера и восстановление VPN · Диагностика · Premium и NEIX Connect · Интерфейс</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.3"><strong>v0.9.3</strong><span>NEIX Connect и Premium · Проверка серверов · VPN, маршруты и интерфейс · Обновления</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.2"><strong>v0.9.2</strong><span>Исправления · NEIX Connect · для участников пилота</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.1"><strong>v0.9.1</strong><span>Личный кабинет и Connect · Уведомления · Исправления</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.9.0"><strong>v0.9.0</strong><span>NEIX Connect · Первое знакомство и Premium · Исправления и расход памяти · Установка</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a><a href="https://github.com/dizzzable/neix/releases/tag/v0.8.1"><strong>v0.8.1</strong><span>Подключение и маршруты · Подписки и Premium · Установка</span><i><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></i></a></div>
  <a class="second" href="https://github.com/dizzzable/neix/releases">Все версии ↗</a></section></main><footer class="shell"><a href="#top"><img src="assets/brand.svg" alt="NEIX" class="brand"></a><a href="providers.html">Документация</a><a class="provider-login" target="_blank" rel="noopener noreferrer" href="https://premium.neix.cc/">Вход в Premium ↗</a><a href="https://github.com/dizzzable/neix/blob/main/docs/privacy.md">Приватность</a><a href="#updates">История версий</a><a href="https://github.com/dizzzable/neix">GitHub ↗</a></footer></div>
 
-<script src="release.js"></script>
-<script src="silk.js"></script>
-<script src="assets/earth.js"></script>
-<script src="orbit.js"></script>
-<script src="launch.js"></script>
-<script src="site.js"></script>
-<script src="experience.js"></script>
+
+
+
+
+
+
+
 </body></html>
