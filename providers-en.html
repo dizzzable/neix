@@ -7,6 +7,7 @@
 <title>NEIX · Provider documentation</title>
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="providers.css">
 <meta name="description" content="Connect Remnawave or 3x-ui to NEIX, configure response rules, and create an import button.">
 <link rel="canonical" href="https://neix.cc/providers-en.html">
@@ -31,14 +32,14 @@
 <main class="wrap">
 <aside><a class="back" href="en.html#top">← Home</a>
 <div class="kicker">For providers</div>
-<div class="toc"><a href="#remnawave">Remnawave</a><a href="#3x-ui">3x-ui</a><a href="#button">Import button</a><a href="#headers">Headers</a><a href="#premium">Premium · Connect</a><a href="#test">Testing</a></div>
+<div class="toc"><a href="#start">Quick start</a><a href="#remnawave">Remnawave</a><a href="#3x-ui">3x-ui</a><a href="#button">Import button</a><a href="#headers">Headers</a><a href="#crypt5">Crypt5</a><a href="#premium">Premium · Connect</a><a href="#profiles">Connection profiles</a><a href="#apps">App routing</a><a href="#auto">Server groups by plan</a><a href="#campaigns">Campaigns and automation</a><a href="#sdk">SDK · REST API</a><a href="#rest">Read via REST</a><a href="#plugin">Rezeis / Reiwa</a><a href="#trouble">Troubleshooting</a><a href="#test">Testing</a></div>
 </aside>
 <article>
 <h1>Integrate NEIX</h1>
 <p class="lead">Choose your panel, configure the subscription response and add an import button to your portal or bot. Basic subscriptions work without Premium or the SDK.</p>
-<div class="quick"><a href="#remnawave">Remnawave ↓</a><a href="#3x-ui">3x-ui ↓</a></div>
+<div class="quick"><a href="#remnawave">Remnawave ↓</a><a href="#3x-ui">3x-ui ↓</a><a href="premium/en.html">NEIX Premium →</a></div>
 
-<section id="remnawave"><h2>Remnawave</h2><ol><li>Back up your Subscription Response Rules (SRR). Check how NEIX requests are handled. If the current format works, skip to the <a href="#button">import button</a>.</li><li>Choose one option below. Base64 is for server lists. JSON preserves full Xray configurations with routes and balancers.</li><li>Insert one object in the <code>rules</code> array or update the existing NEIX rule. Keep access and device checks above it and general matches below it. Preserve required encryption and custom templates.</li></ol>
+<section id="start"><h2>Quick start</h2><p>A basic subscription only needs an HTTPS link. Test the response in NEIX, add an import button and a fallback QR, then compare it with another client.</p><p>For themes and campaigns open Premium. Verify the subscription host using a DNS TXT record and assign it to a project. Use the same project for the portal of that service.</p><p><a href="premium/en.html#panel">Try the dashboard →</a></p></section><section id="remnawave"><h2>Remnawave</h2><ol><li>Back up your Subscription Response Rules (SRR). Check how NEIX requests are handled. If the current format works, skip to the <a href="#button">import button</a>.</li><li>Choose one option below. Base64 is for server lists. JSON preserves full Xray configurations with routes and balancers.</li><li>Insert one object in the <code>rules</code> array or update the existing NEIX rule. Keep access and device checks above it and general matches below it. Preserve required encryption and custom templates.</li></ol>
 <div class="snippet"><div><span>SRR rule object</span></div><pre tabindex="0" id="rule">{
   "name": "NEIX",
   "enabled": true,
@@ -107,8 +108,46 @@ profile-web-page-url: https://account.example.org/
 support-url: https://example.org/help
 subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expire=1893456000</pre></div>
 <p>Replace sample values. The interval is in hours, usage in bytes and expiration in Unix seconds. Set usage and expiry per subscriber. Avoid duplicate fields if the panel already supplies them.</p></section>
-<section id="premium"><h2>Premium · Connect</h2><ol><li>Sign in to NEIX Premium. Create a service project and verify the host serving subscriptions. Group multiple hosts for the same service under one project.</li><li>Set the account button in your Premium project or send the URL in <code>profile-web-page-url</code>. Users sign in with the methods supported by your service.</li><li>In Configuration → Auto selection, create a group using original server names. Choose provider order or latency. Only servers with a unique matching name in the subscription can appear.</li><li>For a plan group, set a code such as <code>plus</code> and send a single <code>X-Neix-Plan: plus</code> header in the subscription response. Codes are case-sensitive and public. Without a header only common groups appear. Enforce server access on your backend.</li><li>For automatic sign-in and device linking, also verify the portal host and implement NEIX Connect on the provider backend via SDK or REST. A subscription URL alone does not activate Connect. Keep keys on the server.</li></ol><div class="quick"><a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Premium login ↗</a><a href="https://premium.neix.cc/docs#neix-connect" target="_blank" rel="noopener noreferrer">Connect guide ↗</a></div></section>
-<section id="test"><h2>Testing</h2><p>Use a separate test account and tick each step as you verify it.</p>
+<section id="crypt5"><h2>Crypt5</h2><p>Crypt5 wraps a subscription URL in a NEIX link. Use the Premium Crypt5 tool or the SDK on your own backend. Pass the result directly without encoding it again.</p><p>The link still grants access. Keep it out of logs and public QR codes. Reissue the source subscription to revoke access.</p><div class="snippet"><div><span>Node.js · ESM</span></div><pre tabindex="0" id="code-crypt5">import { crypt5 } from 'neix-sdk'
+const link = crypt5('https://sub.example.org/your-path/DEMO_SUB_ID')</pre></div></section><section id="premium"><h2>Premium · Connect</h2><ol><li>Sign in to NEIX Premium. Create a service project and verify the host serving subscriptions. Group multiple hosts for the same service under one project.</li><li>Set the account button in your Premium project or send the URL in <code>profile-web-page-url</code>. Users sign in with the methods supported by your service.</li><li>In Configuration → Auto selection, create a group using original server names. Choose provider order or latency. Only servers with a unique matching name in the subscription can appear.</li><li>For a plan group, set a code such as <code>plus</code> and send a single <code>X-Neix-Plan: plus</code> header in the subscription response. Codes are case-sensitive and public. Without a header only common groups appear. Enforce server access on your backend.</li><li>For automatic sign-in and device linking, also verify the portal host and implement NEIX Connect on the provider backend via SDK or REST. A subscription URL alone does not activate Connect. Keep keys on the server.</li></ol><div class="quick"><a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Premium login ↗</a><a href="https://premium.neix.cc/docs#neix-connect" target="_blank" rel="noopener noreferrer">Connect guide ↗</a></div></section>
+<section id="profiles"><h2>Connection profiles</h2><p>In Configuration select the subscription domain and add a connection profile. Narrow it by platform, network or version. Shared options can use a disabled template without filters.</p><p>Check the ping timeout, server switching and DNS in the simulator. Start with a pilot group. Each option has its own permission check.</p><p>Set up your theme and logo in Studio. The active provider theme updates in an open client without a manual refresh.</p></section><section id="apps"><h2>App routing</h2><p>Open Configuration → Routing → Applications. Use TUN on Android, Android TV or Windows with an up-to-date NEIX service. Use Android package IDs or Windows .exe names without paths.</p><p>Mixed mode pins selected rules. Suggested mode allows editing every rule. Fixed mode locks the list. Users activate a preset themselves and can add more apps.</p><p>Direct routes require confirmation and cannot override explicit VPN protection. With a direct default keep at least one app in the tunnel. Returning to a subscription revalidates the preset.</p><p><a href="premium/en.html?tab=apps#panel">Try the simulator →</a></p><div class="snippet"><div><span>One appPresets entry</span></div><pre tabindex="0" id="code-apps">{
+  "id": "plus-android",
+  "name": "Plus",
+  "platform": "android",
+  "plans": [
+    "plus"
+  ],
+  "mode": "mixed",
+  "defaultRoute": "inherit",
+  "rules": [
+    {
+      "app": "com.google.android.youtube",
+      "route": "proxy",
+      "locked": true
+    },
+    {
+      "app": "org.telegram.messenger",
+      "route": "proxy"
+    },
+    {
+      "app": "org.example.bank",
+      "route": "direct"
+    }
+  ]
+}</pre></div></section><section id="auto"><h2>Server groups by plan</h2><p>Create separate groups for plans on the same host. Use unique, original subscription node names. Choose provider order or latency.</p><p>Return one case-sensitive plan code in the subscription response. Groups cannot grant access to absent servers. Without a code only general groups apply.</p><div class="snippet"><div><span>Subscription response</span></div><pre tabindex="0" id="code-auto">X-Neix-Plan: plus</pre></div></section><section id="campaigns"><h2>Campaigns and automation</h2><p>In Device campaigns choose the domain, platform, client version and expiry range. Check the preview and audience count. Device campaigns can work without Connect.</p><p><a href="premium/en.html?tab=campaigns#panel">Campaign demo →</a></p><p>Set the schedule, quiet hours and follow-up conditions. Preview again after adjusting filters. Push delivery depends on OS permissions and the available transport. Acceptance does not prove display.</p><p>Use Connect for account events. Reuse an event ID only with identical contents, verify webhook signatures and avoid echoing read receipts.</p></section><section id="sdk"><h2>SDK · REST API</h2><p>Download the SDK from Premium and verify SHA-256. Install on the backend. Use a separate key with the profiles scope. HWID targeting also requires devices.</p><p>SDK 0.22.0 supports app presets. For direct GET and POST set X-Neix-App-Routing to 2. Read the current version first. On 409 reload and review changes. Omitting appPresets preserves the list. An empty array clears it.</p><p><a href="https://premium.neix.cc/docs">Full SDK reference in Premium ↗</a></p><div class="snippet"><div><span>Node.js · ESM</span></div><pre tabindex="0" id="code-sdk">import { NeixPremium } from 'neix-sdk'
+const api = new NeixPremium({
+  apiKey: process.env.NEIX_PREMIUM_KEY,
+  providerId: process.env.NEIX_PREMIUM_PROVIDER_ID
+})
+const state = await api.connectionProfiles(process.env.NEIX_DOMAIN_ID)
+if (state.requiresDevices || state.rights.appPresets !== 'apply') {
+  throw Error('Check the key and profile permissions')
+}</pre></div></section><section id="rest"><h2>Read via REST</h2><p>Run this on the provider backend. Configure environment variables with the verified domain ID. Never put the key in a URL.</p><div class="snippet"><div><span>HTTP · GET</span></div><pre tabindex="0" id="code-rest">GET /api/sdk/v1/premium/domains/{domainId}/profiles HTTP/1.1
+Host: premium.neix.cc
+Authorization: Bearer {apiKey}
+X-Neix-Provider: {providerId}
+X-Neix-Workspace: provider
+X-Neix-App-Routing: 2</pre></div></section><section id="plugin"><h2>Rezeis / Reiwa</h2><p>Update compatible hosts, worker and bot. Back up your service. In Rezeis open Extensions → Official extensions → NEIX Premium.</p><p>Upload the official .rzx. Verify both signatures, checksum and permissions. Connect Premium and select the project and verified portal. Features depend on your paid plan and paired key scopes.</p><p>Review sessions and scheduled campaigns before an upgrade. Disabling ends sessions and cancels scheduled sends. Keep data, upload the update, confirm resumption and check synchronization.</p><p><a href="https://github.com/dizzzable/rezeis/releases/latest">Rezeis releases ↗</a></p></section><section id="trouble"><h2>Troubleshooting</h2><p>No app preset? Check platform, TUN mode, plan code and grants in the inspector. Verify at least one application remains inside VPN after merging with personal rules.</p><p>Prompted to sign in? Verify the portal, that both hosts belong to one project, and the primary device approval. Regular login uses the provider’s own authentication.</p><p>After updating the plugin run Check settings. Inspect the worker and two recent cycles. Check API reachability and key expiry before changing permissions.</p></section><section id="test"><h2>Testing</h2><p>Use a separate test account and tick each step as you verify it.</p>
 <div class="checks"><label>NEIX imports the subscription with the expected nodes.</label><label>Renaming a test node and refreshing the subscription shows its new name.</label><label>The account link opens the correct site. Usage and expiry match the panel.</label><label>The connection works and other clients still behave as before.</label></div>
 
 <details><summary>HTML or empty list</summary><p>Check URL, account status and format. In Remnawave inspect the first matching SRR and clear any custom User-Agent. In 3x-ui verify Sub ID, path and active inbounds.</p></details>
@@ -118,5 +157,7 @@ subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expir
 
 <script src="release.js?v=0.9.6"></script>
 <script src="assets/qr.js"></script>
+<script src="interaction.js"></script>
+<script src="guide.js"></script>
 <script src="providers.js"></script>
 </body></html>

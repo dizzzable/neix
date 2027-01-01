@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NEIX · Документация для провайдеров</title>
+<link rel="icon" href="../assets/mark.svg">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../lab.css">
+<link rel="stylesheet" href="../providers.css">
+<meta name="description" content="Подключите NEIX к Remnawave или 3x-ui. Правила ответа, кнопка импорта и заголовки подписки.">
+<link rel="canonical" href="https://neix.cc/docs/">
+<link rel="alternate" hreflang="ru" href="https://neix.cc/docs/">
+<link rel="alternate" hreflang="en" href="https://neix.cc/docs/en.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="NEIX · Документация для провайдеров">
+<meta property="og:description" content="Подключите NEIX к Remnawave или 3x-ui. Правила ответа, кнопка импорта и заголовки подписки.">
+<meta property="og:url" content="https://neix.cc/docs/">
+<meta property="og:image" content="https://neix.cc/guide-ru.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://neix.cc/guide-ru.jpg">
+</head>
+<body data-nested>
+<div id="guide">
+<div class="top"><div class="wrap"><a href="../index.html#top"><img class="brand" alt="NEIX" src="../assets/brand.svg"></a>
+<a class="lang" href="en.html">EN</a>
+<a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Вход в Premium ↗</a></div></div>
+<main class="wrap">
+<aside><a class="back" href="../index.html#top">← На главную</a>
+<div class="kicker">Провайдерам</div>
+<div class="toc"><a href="#start">Быстрый старт</a><a href="#remnawave">Remnawave</a><a href="#3x-ui">3x-ui</a><a href="#button">Кнопка импорта</a><a href="#headers">Заголовки</a><a href="#crypt5">Crypt5</a><a href="#premium">Premium · Connect</a><a href="#profiles">Настройка приложения</a><a href="#apps">Правила приложений</a><a href="#auto">Группы по тарифу</a><a href="#campaigns">Рассылки и автоматизация</a><a href="#sdk">SDK · REST API</a><a href="#rest">Чтение через REST</a><a href="#plugin">Rezeis / Reiwa</a><a href="#trouble">Диагностика</a><a href="#test">Проверка</a></div>
+</aside>
+<article>
+<h1>Подключите NEIX</h1>
+<p class="lead">Выберите панель, настройте выдачу подписки и добавьте кнопку импорта в кабинет или бот. Обычные подписки работают без Premium и SDK.</p>
+<div class="quick"><a href="#remnawave">Remnawave ↓</a><a href="#3x-ui">3x-ui ↓</a><a href="../premium/index.html">NEIX Premium →</a></div>
+
+<section id="start"><h2>Быстрый старт</h2><p>Для обычной подписки достаточно HTTPS-ссылки. Проверьте ответ в NEIX, добавьте кнопку импорта и запасной QR. Сравните результат с другим клиентом.</p><p>Для оформления и рассылок откройте Premium. Подтвердите TXT-запись домена подписки и назначьте его проекту. Домен кабинета одного сервиса относится к этому же проекту.</p><p><a href="../premium/index.html#panel">Посмотреть демо панели →</a></p></section><section id="remnawave"><h2>Remnawave</h2><ol><li>Откройте Subscription Response Rules (SRR) и сохраните копию настроек. Сначала проверьте, как обрабатывается запрос NEIX. Если формат уже подходит, переходите к <a href="#button">кнопке импорта</a>.</li><li>Выберите один вариант ниже. Base64 подходит для списка серверов, JSON сохраняет готовую конфигурацию Xray с маршрутами и балансировщиками.</li><li>Вставьте один объект в массив <code>rules</code> или обновите существующее правило NEIX. Обязательные проверки доступа и HWID оставьте выше. Общее правило и fallback должны идти ниже. Сохраните нужное шифрование и свой шаблон.</li></ol>
+<div class="snippet"><div><span>Объект правила SRR</span></div><pre tabindex="0" id="rule">{
+  "name": "NEIX",
+  "enabled": true,
+  "operator": "AND",
+  "conditions": [
+    {
+      "headerName": "user-agent",
+      "operator": "STARTS_WITH",
+      "value": "NEIX/",
+      "caseSensitive": true
+    }
+  ],
+  "responseType": "XRAY_BASE64",
+  "responseModifications": {
+    "additionalExtendedClientsRegex": [
+      "^NEIX/"
+    ],
+    "ignoreServeJsonAtBaseSubscription": true
+  }
+}</pre></div><pre tabindex="0">{
+  "name": "NEIX",
+  "enabled": true,
+  "operator": "AND",
+  "conditions": [
+    {
+      "headerName": "user-agent",
+      "operator": "STARTS_WITH",
+      "value": "NEIX/",
+      "caseSensitive": true
+    }
+  ],
+  "responseType": "XRAY_JSON",
+  "responseModifications": {
+    "additionalExtendedClientsRegex": [
+      "^NEIX/"
+    ]
+  }
+}</pre>
+<p>Срабатывает первое совпадение. В тестере SRR проверьте оба запроса и один другой клиент, чтобы убедиться, что его ответ не изменился. Версию в условие добавлять не нужно.</p>
+<div class="snippet"><div><span>Тестовый запрос Android</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/{version}/Android
+Accept: */*</pre></div>
+<p>Повторите с <code>NEIX/{version}/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">Справочник SRR ↗</a></p></section>
+<section id="3x-ui"><h2>3x-ui</h2><ol><li>В настройках подписки проверьте, что включён сервер подписок (<code>subEnable</code>). Определите его публичный HTTPS-домен, порт и путь <code>subPath</code>. Настраивайте адрес выдачи подписки отдельно от входа администратора.</li><li>Включите нужные входящие подключения и тестового клиента. В карточке клиента проверьте Sub ID. Для нескольких серверов одного абонента используйте одинаковый Sub ID. У разных абонентов идентификаторы должны различаться.</li><li>Скопируйте персональную ссылку обычной подписки из панели. Начните со списка ссылок Base64 (<code>subEncrypt</code>). Путь зависит от установки. Если используется обратный прокси, сохраните путь и заголовки ответа.</li><li>Откройте ссылку через «+» в NEIX. Если в браузере видна HTML-страница, это нормально. Сам клиент должен получить список, без параметров <code>?html=1</code> или <code>?view=html</code>. Для JSON используйте отдельную JSON-ссылку панели и проверьте все серверы.</li></ol><div class="snippet"><div><span>Пример структуры URL</span></div><pre tabindex="0" id="path">https://sub.example.org/your-path/DEMO_SUB_ID</pre></div><p>Замените домен, путь и идентификатор значениями из своей панели. В старых версиях названия полей могут отличаться. <a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/subscription.mdx" target="_blank" rel="noopener noreferrer">Подписки 3x-ui ↗</a></p></section>
+<section id="button"><h2>Кнопка импорта</h2><p>Передайте персональный HTTPS-адрес целиком. Кодируйте его один раз, включая путь и параметры. После нажатия NEIX покажет окно подтверждения.</p>
+
+<div class="snippet"><div><span>Ссылка на тестовых данных</span></div><pre tabindex="0" id="deeplink">neix://add/https%3A%2F%2Fsub.example.org%2Fyour-path%2FDEMO_SUB_ID</pre></div>
+<p>Добавьте в кабинет контейнер <code>&lt;div id="apps"&gt;&lt;/div&gt;</code>. Переменная <code>subscriptionUrl</code> должна содержать ссылку этого пользователя, полученную от сервера.</p>
+<div class="snippet"><div><span>Код для кабинета · JavaScript</span></div><pre tabindex="0" id="example">function neixButton(subscriptionUrl) {
+  const url = new URL(subscriptionUrl)
+  if (url.protocol !== 'https:' || url.username || url.password) {
+    throw new Error('Expected an HTTPS subscription URL')
+  }
+  const link = document.createElement('a')
+  link.textContent = 'Добавить в NEIX'
+  link.href = 'neix://add/' + encodeURIComponent(url.href)
+  return link
+}
+
+document.getElementById('apps').append(neixButton(subscriptionUrl))</pre></div>
+<p>Передайте функции ссылку из авторизованного кабинета абонента. Используйте обычную HTTPS-ссылку или QR-код как запасной вариант для ботов и браузеров, которые не открывают сторонние схемы.</p>
+<p class="notice">Ссылка подписки даёт доступ к сервису. Не размещайте реальные адреса клиентов на публичной странице и не передавайте их в аналитику.</p></section>
+<section id="headers"><h2>Заголовки</h2><p>Необязательные HTTP-заголовки ответа помогают показать название, кабинет, поддержку и расход трафика. Настройте их на стороне вашей панели или сервера подписки.</p>
+<div class="snippet"><div><span>Пример ответа</span></div><pre tabindex="0" id="metadata">profile-title: Example VPN
+profile-update-interval: 12
+profile-web-page-url: https://account.example.org/
+support-url: https://example.org/help
+subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expire=1893456000</pre></div>
+<p>Замените демонстрационные значения. Интервал указан в часах, трафик в байтах, срок в секундах Unix. Расход и срок подставляйте индивидуально. Если панель уже выдаёт эти поля, не дублируйте их.</p></section>
+<section id="crypt5"><h2>Crypt5</h2><p>Crypt5 упаковывает адрес подписки в ссылку для NEIX. В Premium откройте инструмент Crypt5 или создайте ссылку в своём серверном коде. Передайте результат как есть, без повторного кодирования.</p><p>Ссылка по-прежнему даёт доступ к подписке. Не записывайте её в журналы и не публикуйте QR. Для отзыва перевыпустите исходную подписку у себя.</p><div class="snippet"><div><span>Node.js · ESM</span></div><pre tabindex="0" id="code-crypt5">import { crypt5 } from 'neix-sdk'
+const link = crypt5('https://sub.example.org/your-path/DEMO_SUB_ID')</pre></div></section><section id="premium"><h2>Premium · Connect</h2><ol><li>Войдите в NEIX Premium. Создайте проект сервиса и подтвердите домен, с которого приложение получает подписки. Для нескольких доменов одного сервиса используйте один проект.</li><li>Задайте кнопку личного кабинета в проекте Premium или передайте адрес в <code>profile-web-page-url</code>. Пользователь войдёт способами, доступными в вашем сервисе.</li><li>В разделе «Конфигурация → Автоподбор» создайте группу из исходных имён серверов. Выберите порядок провайдера или подбор по задержке. Клиент покажет только узлы из подписки с однозначным совпадением имени.</li><li>Для группы тарифа укажите код, например <code>plus</code>, и верните один заголовок <code>X-Neix-Plan: plus</code> в ответе сервера подписки. Регистр важен. Без заголовка видны общие группы. Код публичный. Права на серверы проверяйте у себя.</li><li>Для автовхода и привязки устройства подтвердите также домен кабинета и подключите NEIX Connect на сервере провайдера через SDK или REST. Одна ссылка подписки эту интеграцию не активирует. Храните ключи на сервере.</li></ol><div class="quick"><a href="https://premium.neix.cc/" target="_blank" rel="noopener noreferrer">Вход в Premium ↗</a><a href="https://premium.neix.cc/docs#neix-connect" target="_blank" rel="noopener noreferrer">Руководство Connect ↗</a></div></section>
+<section id="profiles"><h2>Настройка приложения</h2><p>В «Конфигурации» выберите домен и создайте профиль подключения. Ограничьте его платформой, типом сети или версией. Для общих параметров используйте выключенный шаблон без условий.</p><p>Проверьте тайм-аут пинга, переключение сервера и DNS в симуляторе. Сначала опубликуйте профиль для пилотной группы. Клиент проверяет разрешения отдельно для каждого параметра.</p><p>В Studio настройте тему и логотип. Опубликованная тема выбранного провайдера применяется в открытом клиенте без ручного обновления подписки.</p></section><section id="apps"><h2>Правила приложений</h2><p>Выберите «Конфигурация → Маршрутизация → Приложения». Нужен TUN на Android, Android TV или Windows с актуальной службой NEIX. Для Android указывайте имя пакета, для Windows — имя файла .exe без пути.</p><p>Смешанный режим позволяет закрепить отдельные правила. Рекомендательный оставляет все правила доступными для изменения. Фиксированный закрепляет весь список. Пользователь сам включает набор и может добавить другие приложения.</p><p>Прямой маршрут требует подтверждения. Он не отменяет явную защиту через VPN. При общем прямом выходе оставьте хотя бы одно приложение в туннеле. Для повторного применения клиент проверит набор при возврате к подписке.</p><p><a href="../premium/index.html?tab=apps#panel">Симулятор в демопанели →</a></p><div class="snippet"><div><span>Один элемент appPresets</span></div><pre tabindex="0" id="code-apps">{
+  "id": "plus-android",
+  "name": "Plus",
+  "platform": "android",
+  "plans": [
+    "plus"
+  ],
+  "mode": "mixed",
+  "defaultRoute": "inherit",
+  "rules": [
+    {
+      "app": "com.google.android.youtube",
+      "route": "proxy",
+      "locked": true
+    },
+    {
+      "app": "org.telegram.messenger",
+      "route": "proxy"
+    },
+    {
+      "app": "org.example.bank",
+      "route": "direct"
+    }
+  ]
+}</pre></div></section><section id="auto"><h2>Группы по тарифу</h2><p>Для разных тарифов одного домена создайте отдельные группы. Используйте исходные названия узлов из подписки без дублей. Порядок задаётся провайдером или определяется по задержке.</p><p>Код тарифа задаётся в HTTP-ответе подписки. Возвращайте одно значение с точным регистром. Группа не добавляет доступ к серверам, которых нет в подписке. Без кода доступны общие группы.</p><div class="snippet"><div><span>Ответ подписки</span></div><pre tabindex="0" id="code-auto">X-Neix-Plan: plus</pre></div></section><section id="campaigns"><h2>Рассылки и автоматизация</h2><p>В разделе «Рассылки по устройствам» укажите домен, платформу, версию клиента и срок окончания. Проверьте размер аудитории и предпросмотр. Для этих рассылок подключать Connect не обязательно.</p><p><a href="../premium/index.html?tab=campaigns#panel">Пример рассылки →</a></p><p>Настройте расписание, тихие часы и условия следующего шага. После изменения фильтров повторите проверку. Push зависит от разрешений ОС и доступной службы. Приём запроса не подтверждает показ.</p><p>Для персональных событий кабинета используйте Connect. Храните идентификатор события для повторной отправки того же содержимого, проверяйте подпись вебхука и не создавайте повторное событие при синхронизации прочтения.</p></section><section id="sdk"><h2>SDK · REST API</h2><p>Скачайте архив SDK в Premium и сверьте SHA-256. Установите его на сервере. Используйте отдельный ключ с правом profiles. Для профилей с адресацией по HWID дополнительно требуется devices.</p><p>SDK 0.22.0 поддерживает наборы приложений. При прямых GET и POST передавайте X-Neix-App-Routing со значением 2. Сначала получите текущую версию. При 409 перечитайте настройки и проверьте изменения. Пропущенное поле appPresets сохраняет список, пустой массив очищает.</p><p><a href="https://premium.neix.cc/docs">Полный справочник SDK в кабинете ↗</a></p><div class="snippet"><div><span>Node.js · ESM</span></div><pre tabindex="0" id="code-sdk">import { NeixPremium } from 'neix-sdk'
+const api = new NeixPremium({
+  apiKey: process.env.NEIX_PREMIUM_KEY,
+  providerId: process.env.NEIX_PREMIUM_PROVIDER_ID
+})
+const state = await api.connectionProfiles(process.env.NEIX_DOMAIN_ID)
+if (state.requiresDevices || state.rights.appPresets !== 'apply') {
+  throw Error('Check the key and profile permissions')
+}</pre></div></section><section id="rest"><h2>Чтение через REST</h2><p>Пример выполняется на сервере провайдера. Подставьте ID проверенного домена и переменные окружения. Не передавайте ключ через URL.</p><div class="snippet"><div><span>HTTP · GET</span></div><pre tabindex="0" id="code-rest">GET /api/sdk/v1/premium/domains/{domainId}/profiles HTTP/1.1
+Host: premium.neix.cc
+Authorization: Bearer {apiKey}
+X-Neix-Provider: {providerId}
+X-Neix-Workspace: provider
+X-Neix-App-Routing: 2</pre></div></section><section id="plugin"><h2>Rezeis / Reiwa</h2><p>Обновите совместимую пару хостов, worker и бота. Сохраните резервные копии. В Rezeis откройте «Расширения → Официальные расширения → NEIX Premium».</p><p>Загрузите официальный .rzx. Сверьте обе подписи, хеш и разрешения. Подключите Premium, выберите проект и проверенный кабинет. Доступ к функциям зависит от оплаченного тарифа и прав парного ключа.</p><p>Перед заменой проверьте активные сессии и расписания. Отключение завершает сеансы и отменяет запланированные отправки. Сохраните данные, загрузите обновление и подтвердите возобновление подключения. Проверьте синхронизацию.</p><p><a href="https://github.com/dizzzable/rezeis/releases/latest">Выпуски Rezeis ↗</a></p></section><section id="trouble"><h2>Диагностика</h2><p>Нет набора приложений? Сверьте платформу, режим TUN, код тарифа и разрешения в инспекторе. Проверьте, остались ли приложения внутри VPN после объединения с личными правилами.</p><p>Кабинет просит войти? Проверьте адрес, принадлежность доменов одному проекту и подтверждение главного устройства. Для обычного входа используйте доступные способы провайдера.</p><p>После обновления плагина запустите «Проверить настройки». Сверьте состояние worker и два последних цикла. При ошибке сначала проверьте доступность API и срок ключа.</p></section><section id="test"><h2>Проверка</h2><p>Проверяйте на отдельном тестовом аккаунте. Отмечайте пройденные шаги вручную.</p>
+<div class="checks"><label>NEIX добавляет подписку и показывает ожидаемые серверы.</label><label>После изменения имени тестового сервера и обновления подписки видно новое имя.</label><label>Кнопка кабинета открывает правильный сайт. Срок и трафик совпадают с панелью.</label><label>Подключение работает, поведение остальных клиентов сохранилось.</label></div>
+
+<details><summary>Приходит HTML или пустой список</summary><p>Проверьте URL, активность тестового клиента и формат. В Remnawave проверьте первое совпадение SRR и сбросьте пользовательский User-Agent. В 3x-ui сравните Sub ID, путь и список активных входящих подключений.</p></details>
+<details><summary>Ошибка 404 или 429</summary><p>Для 404 сверьте хост, путь, идентификатор и правила доступа. Для 429 дождитесь времени из Retry-After и проверьте частоту обновления.</p></details></section>
+<a class="back" href="../index.html#top">← Вернуться к NEIX</a>
+</article></main></div>
+
+<script src="../release.js"></script>
+<script src="../assets/qr.js"></script>
+<script src="../interaction.js"></script>
+<script src="../guide.js"></script>
+<script src="../providers.js"></script>
+</body></html>

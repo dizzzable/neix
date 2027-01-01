@@ -229,17 +229,6 @@ function createLaunch(hero,device){
  picker.setAttribute('aria-label',story[1][0])
  const hint=document.createElement('output')
  hint.className='server-output'
- const appNames=[t('Браузер','Browser'),t('Мессенджер','Chat'),t('Игры','Games')]
- const diagram=$('.diagram')
- const summary=document.createElement('output')
- summary.className='split-summary'
- diagram.after(summary)
- function describe(){
-  const chosen=all('.diagram button').flatMap((b,i)=>b.getAttribute('aria-pressed')==='true'?[appNames[i]]:[])
-  summary.textContent=chosen.length?t('Через VPN · ','Using VPN · ')+chosen.join(' · '):t('Все приложения идут напрямую','All apps connect directly')
- }
- diagram.addEventListener('reroute',describe)
- describe()
  const switcher=document.createElement('div')
  switcher.className='picker-wrap'
  switcher.append(picker,hint)
@@ -360,21 +349,8 @@ function createLaunch(hero,device){
  const demo=document.createElement('dialog')
  demo.className='demo-account'
  demo.setAttribute('aria-labelledby','demo-title')
- demo.innerHTML=`<button class="dismiss-demo" aria-label="${t('Закрыть','Close')}">${icon('close')}</button>
- <div class="kicker">NEIX Connect · ${t('Пример','Preview')}</div>
- <h3 id="demo-title">${t('Личный кабинет','My account')}</h3>
- <p>${t('Здесь откроется кабинет вашего провайдера. С NEIX Connect можно привязать устройство и получать сообщения о подписке.','Your provider’s account opens here. With NEIX Connect, you can link your device and receive subscription updates.')}</p>
- <div class="alert-demo" role="status" hidden><img alt="" src="assets/mark.svg"><div><strong>NEIX</strong><span>${t('Подписка закончится через три дня. Продлить её можно в личном кабинете.','Your subscription ends in three days. Renew it from your account.')}</span></div></div>
- <button class="notify">${t('Показать уведомление','Preview notification')}</button>
- <small>${t('Только пример на странице. Сообщения не отправляются.','In-page preview only. No messages are sent.')}</small>`
  document.body.append(demo)
- $('.dismiss-demo').onclick=()=>demo.close()
- const sample=$('.alert-demo')
- demo.onclose=()=>{sample.hidden=true}
- $('.notify').onclick=()=>{
-  sample.hidden=false
-  if(!paused)sample.animate([{opacity:0,transform:'translateY(-12px)'},{opacity:1,transform:'none'}],{duration:420})
- }
+ window.neixDemo.journey(demo,'assets/mark.svg')
  const sampleButton=document.createElement('button')
  sampleButton.className='sample-button'
  sampleButton.textContent=t('Демо кабинета и уведомлений','Account and notification demo')
@@ -667,6 +643,178 @@ function weave(c){
 }
 
 ;
+// Local examples only. InnerHTML templates contain fixed bilingual strings.
+;(()=>{
+const en=document.documentElement.lang==='en'
+const t=(ru,eng)=>en?eng:ru
+const items=(list,current=0)=>list.map((x,i)=>`<button type="button" aria-pressed="${i===current}">${x}</button>`).join('')
+const pick=(node,fn)=>[...node.children].forEach((b,i)=>b.onclick=()=>{
+ for(const a of node.children)a.setAttribute('aria-pressed',String(a===b))
+ fn(i)
+})
+const animate=el=>{
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('paused'))
+  el.animate([{opacity:.34,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:320,easing:'ease-out'})
+}
+const lock=`<svg width="15" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="7" width="12" height="10" rx="3"/><path d="M5 7V4a3 3 0 0 1 6 0v3M8 11v2"/></svg>`
+function routes(host,editor=false){
+ const proxy=t('Через VPN','VPN'),direct=t('Напрямую','Direct')
+ const names=['YouTube','Telegram','Steam',t('Банк','Bank'),t('Браузер','Browser'),'Discord','Spotify']
+ const presets=[[1,1,null,0,null,null,null],[null,1,1,null,0,1,null]]
+ const locks=[[true,false,false,true],[false,false,true]]
+ const custom=[null,null,0,null,null,null,null]
+ const active=[true,true], modes=[1,1]
+ let service=0,limit=4
+ host.innerHTML=`<div class="pills providers-pick">${items(['NEIX · Plus','NEIX · Play'])}</div>
+ <div class="pills modes">${items([t('Рекомендации','Suggested'),t('Смешанный','Mixed'),t('Фиксированный','Fixed')],1)}</div>
+ <label class="lab-toggle"><input type="checkbox" checked>${t('Применять набор подписки','Use subscription preset')}</label>
+ <div class="route-lines"></div><div class="pills"><button class="more-routes">+ ${t('Приложение','Add app')}</button><button class="clear-routes">${t('Сбросить','Reset')}</button></div>
+ <p class="lab-note" aria-live="polite"></p>`
+ const table=host.querySelector('.route-lines'),msg=host.querySelector('.lab-note'),check=host.querySelector('input')
+ const modeBar=host.querySelector('.modes')
+ const initial=presets.map(p=>[...p]),initialLocks=locks.map(p=>[...p])
+ const paint=(focus='')=>{
+  const rules=presets[service], mode=modes[service],enabled=active[service]
+  check.checked=enabled
+  ;[...modeBar.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+  table.innerHTML=''
+  for(let i=0;i<names.length;i++){
+   if(i>=limit&&rules[i]==null&&custom[i]==null)continue
+   const offered=rules[i]!=null&&enabled
+   const pinned=offered&&(mode===2||(mode===1&&locks[service][i]))
+   const protectedVPN=offered&&rules[i]===0&&custom[i]===1
+   const personal=!offered||protectedVPN||(!pinned&&custom[i]!=null)
+   const result=personal?(custom[i]??1):rules[i]
+   const label=protectedVPN?t('Личная защита','Personal protection'):!personal?t('Провайдер','Provider'):custom[i]!=null?t('Моё правило','My rule'):t('По умолчанию','Default')
+   const row=document.createElement('div')
+   row.className='route-line'
+   row.innerHTML=`<div><b>${names[i]}</b><small>${label}</small></div>
+    ${editor?`<button class="edit-rule" title="${t('Правило провайдера','Provider rule')}" aria-label="${t('Правило провайдера','Provider rule')} · ${names[i]}">${rules[i]==null?'+':rules[i]?'VPN':'↗'}</button>`:''}
+    ${editor&&mode===1&&rules[i]!=null?`<button class="edit-lock" aria-label="${t('Закрепить','Lock')} · ${names[i]}" aria-pressed="${!!locks[service][i]}">${lock}</button>`:''}
+    <button class="route-choice" data-vpn="${result}" aria-label="${names[i]} · ${result?proxy:direct}" ${pinned?'disabled':''}>${pinned?lock:''}${result?proxy:direct}</button>`
+   table.append(row)
+   const bind=(cls,fun)=>{
+    const b=row.querySelector('.'+cls)
+    if(!b)return
+    b.dataset.id=cls+i
+    b.onclick=()=>{fun();paint(b.dataset.id)}
+   }
+   bind('edit-rule',()=>{rules[i]=rules[i]==null?1:rules[i]===1?0:null;if(rules[i]==null)locks[service][i]=false})
+   bind('edit-lock',()=>locks[service][i]=!locks[service][i])
+   bind('route-choice',()=>{custom[i]=1-result})
+  }
+  host.querySelector('.more-routes').disabled=!names.some((_,i)=>i>=limit&&rules[i]==null&&custom[i]==null)
+  msg.textContent=enabled&&rules.some((r,i)=>r===0&&custom[i]===1)?
+    t('Личное требование VPN важнее прямого маршрута.','A personal VPN requirement overrides a direct route.'):
+    t('Замок закрепляет маршрут в наборе. В клиенте прямой выход нужно подтвердить.','A lock pins a route within a preset. Direct access needs confirmation in the app.')
+  if(focus)table.querySelector('[data-id="'+focus+'"]')?.focus({preventScroll:true})
+ }
+ pick(host.querySelector('.providers-pick'),i=>{service=i;paint();animate(table)})
+ pick(modeBar,i=>{modes[service]=i;paint()})
+ check.onchange=()=>{active[service]=check.checked;paint()}
+ host.querySelector('.more-routes').onclick=()=>{do{limit++}while(limit<names.length&&presets[service][limit-1]!=null);paint()}
+ host.querySelector('.clear-routes').onclick=()=>{custom.fill(null);custom[2]=0;limit=4;modes.fill(1);active.fill(true);initial.forEach((v,i)=>{presets[i]=[...v];locks[i]=[...initialLocks[i]]});paint()}
+ paint()
+}
+function journey(dialog,mark){
+ const steps=[
+  [t('Подписка добавлена','Subscription added'),t('Ваш провайдер уже определён. Откройте его обычный кабинет из карточки подписки.','Your provider is already selected. Open its regular portal from the subscription card.'),t('Личный кабинет','My account')],
+  [t('Вход в кабинет','Sign in'),t('Действующая сессия откроется сразу. Если её нет, выберите способ входа провайдера.','An existing session opens immediately. Otherwise use a sign-in method supported by your provider.'),t('Войти в демо','Demo sign-in')],
+  [t('Главное устройство','Primary device'),t('Только владелец подтверждает привязку. На другом устройстве остаётся обычный вход.','Only the account owner confirms linking. Other devices can use regular sign-in.'),t('Подтвердить привязку','Confirm linking')],
+  [t('Устройство привязано','Device linked'),t('Провайдер может напомнить о продлении и открыть нужный раздел кабинета.','The provider can send a renewal reminder with a link to the right portal section.'),t('Показать уведомление','Preview notification')],
+  [t('Осталось 3 дня','3 days left'),t('Срок подписки подходит к концу. Откройте уведомление, чтобы перейти к продлению.','Your subscription is about to expire. Open the notification to renew it.'),t('Открыть уведомление','Open notification')],
+  [t('Продлить на месяц','Renew for a month'),t('Подписка Plus · Условия и способы оплаты определяет провайдер.','Plus subscription · Your provider sets the terms and payment methods.'),t('Продлить в демо','Simulate renewal')],
+  [t('Подписка продлена','Subscription renewed'),t('Новый срок отобразится в кабинете. Повторный вход не нужен.','The new expiration date appears in your account. No extra sign-in needed.'),t('Пройти заново','Try again')]
+ ]
+ let step=0
+ dialog.innerHTML=`<button class="dismiss-demo" aria-label="${t('Закрыть','Close')}">×</button><div class="kicker">NEIX Connect</div><div class="journey-progress"></div><div class="journey-body" aria-live="polite"></div><button class="notify"></button><small>${t('Демо без ввода данных, отправок и платежей.','Demo only. No credentials, messages or payments.')}</small>`
+ const body=dialog.querySelector('.journey-body'),go=dialog.querySelector('.notify')
+ function show(n){
+  step=n
+  dialog.querySelector('.journey-progress').innerHTML=steps.map((_,i)=>`<i class="${i<=n?'done':''}"></i>`).join('')
+  body.innerHTML=`<div class="journey-phone"><div class="journey-art" data-stage="${n}"><img width="35" alt="" src="${mark}"><b>NEIX · Plus</b><span>${[t('Подписка','Subscription'),t('Кабинет провайдера','Provider account'),'Android',t('Привязано','Linked'),t('Напоминание · сейчас','Reminder · now'),t('Продление','Renewal'),t('Активна','Active')][n]}</span></div></div><h3 id="demo-title">${steps[n][0]}</h3><p>${steps[n][1]}</p>`
+  if(n===2){
+   const skip=document.createElement('button')
+   skip.className='ordinary-login'
+   skip.textContent=t('Оставить обычный вход','Keep regular sign-in')
+   skip.onclick=()=>{show(5);go.focus()}
+   body.append(skip)
+  }
+  if(n===1){
+   const methods=document.createElement('div')
+   methods.className='pills'
+   methods.innerHTML=items(['Telegram','Google','Email'])
+   pick(methods,i=>{go.textContent=t('Продолжить в демо · ','Continue in demo · ')+methods.children[i].textContent})
+   const session=document.createElement('button')
+   session.className='ordinary-login'
+   session.textContent=t('Продолжить с сохранённой сессией','Continue with a saved session')
+   session.onclick=()=>{show(2);go.focus()}
+   body.append(session)
+   body.append(methods)
+  }
+  go.textContent=steps[n][2]
+  animate(body)
+ }
+ dialog.querySelector('.dismiss-demo').onclick=()=>dialog.close()
+ go.onclick=()=>show((step+1)%steps.length)
+ dialog.onclose=()=>show(0)
+ show(0)
+ return ()=>{dialog.showModal();go.focus()}
+}
+function language(a,restorePosition=true){
+ if(!a)return
+ const sections=()=>[...document.querySelectorAll('section[id],article[id]')].filter(n=>n.getClientRects().length)
+ a.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return
+  const anchor=sections().filter(s=>s.getBoundingClientRect().top<=innerHeight*.32).at(-1)
+  if(!anchor)return
+  const u=new URL(a.href)
+  u.hash=anchor.id
+  u.searchParams.set('pos',Math.round(-anchor.getBoundingClientRect().top/Math.max(1,anchor.offsetHeight)*10000))
+  e.preventDefault();location.href=u.href
+ })
+ const pos=new URLSearchParams(location.search).get('pos')
+ if(restorePosition&&pos!==null&&location.hash&&/^-?\d{1,6}$/.test(pos)){
+  const restore=()=>{
+   const anchor=document.getElementById(location.hash.slice(1))
+   if(anchor)scrollTo({top:anchor.getBoundingClientRect().top+scrollY+anchor.offsetHeight*Number(pos)/10000,behavior:'instant'})
+  }
+  addEventListener('load',()=>document.fonts.ready.then(()=>requestAnimationFrame(()=>{restore();const url=new URL(location.href);url.searchParams.delete('pos');try{history.replaceState(null,'',url)}catch{}})),{once:true})
+ }
+}
+function floating(links){
+ const nav=document.createElement('div')
+ nav.className='float-links'
+ nav.setAttribute('role','navigation')
+ nav.setAttribute('aria-label',t('Быстрые переходы','Quick navigation'))
+ const lang=document.querySelector('a.lang')
+ if(lang){
+  const copy=document.createElement('a')
+  copy.href=lang.href;copy.textContent=en?'RU':'EN'
+  copy.setAttribute('aria-label',en?'Русский':'English')
+  language(copy,false)
+  nav.append(copy)
+ }
+ for(const [url,label] of links){
+  const a=document.createElement('a');a.href=url;a.textContent=label;nav.append(a)
+ }
+ if(lang)nav.insertBefore(nav.firstElementChild,nav.lastElementChild)
+ document.body.append(nav)
+ let previous=scrollY
+ const update=()=>{
+  const movingDown=scrollY>previous+1
+  previous=scrollY
+  nav.hidden=scrollY<innerHeight*.78||innerHeight+scrollY>document.documentElement.scrollHeight-95||
+   movingDown||!!document.activeElement?.closest('input,textarea,select,.demo-chart')
+ }
+ document.addEventListener('focusin',()=>{if(!nav.contains(document.activeElement))update()})
+ document.addEventListener('focusout',()=>requestAnimationFrame(update))
+ addEventListener('scroll',update,{passive:true});update()
+}
+window.neixDemo={t,items,pick,animate,routes,journey,language,floating}
+})()
+
+;
 'use strict'
 const $ = s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const theme=document.body.className
@@ -710,14 +858,15 @@ const portal='https://premium.neix.cc/'
 const enter=t('Вход в Premium','Premium login')
 const provider=t('Провайдерам','Providers')
 const help=t('Документация','Documentation')
-const manual=en?'providers-en.html':'providers.html'
+const manual='docs/'+(en?'en.html':'index.html')
+const premiumPage='premium/'+(en?'en.html':'index.html')
 const login=`<a class="provider-login" target="_blank" rel="noopener noreferrer" href="${portal}">${enter} ↗</a>`
-const nav=`<a href="#features">${features}</a><a href="#style">${look}</a><a href="#download">${platforms}</a>${showcase?`<a href="#providers">${provider}</a><a href="${manual}" class="manual-nav">${help}</a>`:''}`
+const nav=`<a href="#features">${features}</a><a href="#style">${look}</a><a href="#download">${platforms}</a>${showcase?`<a href="${premiumPage}">${provider}</a><a href="${manual}" class="manual-nav">${help}</a>`:''}`
 const primary=`<div class="actions"><a class="cta" href="${[0,1].includes(os)?url(packages[os][2][0][1]):'#download'}">${icon(os>=0?packages[os][0]:'down')} ${dl}${os>=0?t(' для ',' for ')+packages[os][0]:''}</a><a class="second" href="${os>=0?'#download':'#features'}">${os>=0?t('Все платформы','All platforms'):features} ${icon('right')}</a></div>`
 const cities=[t('Амстердам','Amsterdam'),t('Токио','Tokyo'),t('Нью-Йорк','New York')]
 const story=[
  [t('Добавьте подписку','Add your subscription'),t('Вставьте ссылку от провайдера или отсканируйте QR-код. Серверы появятся в приложении.','Paste your provider’s link or scan a QR code to load your servers.')],
- [t('Выберите сервер','Choose a server'),t('Сравните задержку или оставьте выбор приложению. NEIX найдёт самый быстрый ответ.','Compare latency or let NEIX choose the fastest response.')],
+ [t('Выберите сервер','Choose a server'),t('Выберите сервер сами или доверьте это NEIX. Клиент учтёт задержку и стабильность сети.','Pick a server or let NEIX compare latency and stability.')],
  [t('Задайте маршруты','Choose what to tunnel'),t('Пустите мессенджер через VPN, а игру оставьте на прямом соединении.','Send your messenger through the VPN and keep your game on a direct connection.')],
  [t('Откройте кабинет','Open your account'),t('У провайдеров с NEIX Connect можно привязать устройство, получать уведомления и продлевать подписку в кабинете.','With a NEIX Connect provider, link your device, receive alerts and renew in your provider’s account.')]
 ]
@@ -778,7 +927,7 @@ const providers=`<section class="provider-section" id="providers">
 <div class="copy"><div class="kicker">NEIX Premium</div>
 <h2>${t('Провайдерам','For providers')}</h2>
 <p>${t('Добавьте NEIX в список клиентов на странице подписки. Для обычного импорта Premium не требуется.','Add NEIX to the list of apps on your subscription page. Basic imports are free.')}</p>
-<div class="actions"><a class="cta" href="${manual}">${help} ${icon('right')}</a>${login}</div></div>
+<div class="actions"><a class="cta" href="${premiumPage}">NEIX Premium ${icon('right')}</a>${login}</div></div>
 <div class="paths">
 <a href="${manual}#remnawave"><strong>Remnawave</strong><span>${t('Правило ответа SRR и формат подписки','Response rule and subscription format')}</span>${icon('right')}</a>
 <a href="${manual}#3x-ui"><strong>3x-ui</strong><span>${t('Сервер подписок, путь и Sub ID','Subscription server, path and Sub ID')}</span>${icon('right')}</a>
@@ -799,7 +948,7 @@ $('#app').innerHTML=`<header><div class="shell"><a href="#top">${brand}</a><nav>
 <details><summary>${t('Как начать пользоваться NEIX?','How do I get started?')}</summary><p>${t('Установите приложение, нажмите «+» и добавьте ссылку или QR-код от вашего VPN-провайдера. Выберите сервер и нажмите кнопку подключения.','Install NEIX, tap + and add a link or QR code from your VPN provider. Select a server and press the power button.')}</p></details>
 <details><summary>${t('Как получить обновление?','How do I update?')}</summary><p>${t('NEIX проверяет подписанные обновления. Установщики также доступны на','NEIX checks for signed updates. Installers are also available on')} <a href="${repo}/releases/latest">GitHub Releases ↗</a></p></details>
 </section>${showcase?providers:''}</div></main>
-<footer class="shell"><a href="#top">${brand}</a>${showcase?`<a href="${manual}">${help}</a>${login}`:''}<a href="${repo}/blob/main/docs/privacy.md">${t('Приватность','Privacy')}</a><a href="${showcase?'#updates':repo+'/releases'}">${t('История версий','Releases')}</a><a href="${repo}">GitHub ↗</a></footer>
+<footer class="shell"><a href="#top">${brand}</a>${showcase?`<a href="${manual}">${help}</a>${login}`:''}<a href="${repo}/blob/main/docs/privacy.md">${t('Приватность','Privacy')}</a><a href="${showcase?'changelog/'+(en?'en.html':'index.html'):repo+'/releases'}">${t('История версий','Releases')}</a><a href="${repo}">GitHub ↗</a></footer>
 <dialog><button aria-label="${t('Закрыть','Close')}">${icon('close')}</button><h3>NEIX · Android</h3><img src="assets/apk.svg?v=${version}" alt="QR Android APK"><a href="${url(packages[1][2][0][1])}">${dl} .apk</a></dialog>`
 
 all('.pane').forEach(el=>el.setAttribute('aria-hidden','true'))
@@ -821,11 +970,11 @@ function group(sel,fn){
   fn(i)
  })
 }
-all('.diagram button').forEach(el=>el.onclick=()=>{
+if(!showcase)all('.diagram button').forEach(el=>el.onclick=()=>{
  const vpn=el.getAttribute('aria-pressed')!=='true'
  el.setAttribute('aria-pressed',vpn)
  el.querySelector('small').textContent=vpn?'VPN':t('Напрямую','Direct')
- if(showcase)el.dispatchEvent(new Event('reroute',{bubbles:true}))
+
 })
 if($('.monitor input'))$('.monitor input').oninput=e=>$('.monitor').style.setProperty('--pos',e.target.value+'%')
 let route=0
@@ -1030,10 +1179,15 @@ window.addEventListener('scroll',()=>{
  const providers=$('#providers')
  const compare=[
   [t('Импорт и обновление подписок','Import and refresh subscriptions'),true],
-  [t('Правила маршрутизации','Routing rules'),true],
+  [t('Личные маршруты','Personal routes'),true],
+  [t('Наборы приложений провайдера','Provider app presets'),false],
+  [t('Автоподбор по тарифам','Plan-specific server selection'),false],
+  [t('Профили подключения','Connection profiles'),false],
   [t('Ссылка на кабинет в подписке','Portal link in subscription'),true],
   [t('Оформление провайдера','Provider branding'),false],
   [t('Рассылки по устройствам','Device campaigns'),false],
+  [t('Расписание и цепочки сообщений','Schedules and sequences'),false],
+  [t('Перенос подписок между доменами','Subscription domain migration'),false],
   [t('Привязка через NEIX Connect','NEIX Connect linking'),false],
  ]
  el(providers,'afterend',`<section class="chapter configurator" id="premium-preview">
@@ -1111,4 +1265,90 @@ window.addEventListener('scroll',()=>{
   const anchor=document.getElementById(location.hash.slice(1))
   if(anchor)document.fonts.ready.then(()=>anchor.scrollIntoView({behavior:'instant'}))
  }
+})()
+
+;
+;(()=>{
+ const {items,pick,animate,routes,language,floating}=window.neixDemo
+ const page=name=>name+'/'+(en?'en.html':'index.html')
+ const after=(id,html)=>$(id).insertAdjacentHTML('afterend',html)
+ const pill=(cls,choices)=>`<div class="pills ${cls}">${items(choices)}</div>`
+ const jump=$('.jump')
+ jump.innerHTML=[['features',t('Демо','Demo')],['auto',t('Автовыбор','Auto')],['split',t('Приложения','Apps')],['privacy',t('Защита','Privacy')],['world',t('Глобус','Globe')],['dpi','DPI'],['desktop',t('Устройства','Devices')],['providers','Premium']].map(([key,title])=>`<a href="#${key}">${title}</a>`).join('')
+ $('.try-neix span').remove()
+ $('.try-neix').insertAdjacentHTML('beforeend',`<a class="provider-cta second" href="${page('premium')}">${t('Я провайдер','For providers')} ${icon('right')}</a>`)
+ after('#features',`<section class="chapter" id="auto"><div><div class="kicker">${t('Автовыбор · Демо','Auto select · Demo')}</div><h2>${t('Пинг решает<br>не всё.','Beyond<br>the ping.')}</h2><p>${t('NEIX учитывает задержку, её разброс и неудачные проверки. Посмотрите, что произойдёт при обрыве связи.','NEIX considers latency, its variation and failed probes. Try losing a connection.')}</p>
+ <div class="pills"><button class="interrupt">${t('Имитировать обрыв','Simulate outage')}</button><button class="again">${t('Восстановить','Restore')}</button></div></div>
+ <div class="lab-box"><div class="lab-label">${t('За последние 2 минуты','Last 2 minutes')}<span>${t('Пример','Simulation')}</span></div><div class="probes"></div><output class="lab-note" aria-live="polite"></output><details><summary>${t('Диагностика подключения','Connection diagnostics')}</summary><p>${t('Подготовка · 120 мс. Маршруты · 80 мс. Соединение · 430 мс. В истории подключений есть фильтр «Только обрывы».','Setup · 120 ms. Routing · 80 ms. Connection · 430 ms. Filter connection history by interruptions.')}</p><button class="udp">${t('Показать пример UDP-проверки','Show a sample UDP check')}</button><output></output></details></div></section>`)
+ let timeout
+ function showNetwork(fail=false,recovering=false){
+  const best=fail?2:1
+  $('.probes').innerHTML=[t('Франкфурт','Frankfurt'),t('Амстердам','Amsterdam'),t('Хельсинки','Helsinki')].map((city,i)=>{
+   const down=i===1&&fail,chosen=i===best&&!recovering
+   const values=down?[20,17,22,12,24,16,30,30,30,30]:[[19,4,24,12,7,28,5,21,3,17],[16,18,16,18,17,16,17,18,16,17],[10,14,9,13,16,12,14,10,14,12]][i]
+   return `<div class="probe" data-picked="${chosen}"><div><b>${city}</b><small>${down?t('Нет связи','Offline'):chosen?t('Выбран','Selected'):i?t('Резерв','Standby'):t('Нестабильно','Unstable')}</small></div><svg aria-hidden="true" viewBox="0 0 90 32"><polyline points="${values.map((v,n)=>[n*10,v].join(',')).join(' ')}" fill="none" stroke="${i===0||down?'#e4ad85':'currentColor'}" stroke-width="2"/></svg><div>${down?'—':[42,56,78][i]+' ms'}<small>${down?100:i?0:12}% ${t('сбоев','failed')}</small></div></div>`
+  }).join('')
+  $('#auto .lab-note').textContent=recovering?t('Соединение прервано. Проверяем резерв…','Connection lost. Checking backup…'):fail?t('Подключение восстановлено через Хельсинки.','Reconnected via Helsinki.'):t('Амстердам отвечает стабильнее Франкфурта.','Amsterdam is more reliable than Frankfurt.')
+  $('#auto .interrupt').disabled=fail
+  $('#auto .again').disabled=!fail
+ }
+ showNetwork()
+ $('.interrupt').onclick=()=>{showNetwork(true,true);timeout=setTimeout(()=>showNetwork(true),paused?0:1150)}
+ $('#auto .again').onclick=()=>{clearTimeout(timeout);showNetwork()}
+ $('.udp').onclick=()=>{$('.udp+output').textContent=t('7 из 8 DNS-ответов пришли вовремя. Это проверка пути до DNS-сервера.','7 of 8 DNS replies arrived in time. This checks the path to the DNS server.')}
+ const split=$('#split')
+ split.querySelector('p').textContent=t('Выберите подписку и попробуйте совместить свой список с правилами провайдера. NEIX запоминает выбор отдельно для каждой подписки.','Choose a subscription and combine your personal list with provider rules. NEIX remembers your choice separately for each subscription.')
+ split.querySelector('.copy').insertAdjacentHTML('beforeend',`<p class="lab-note">${t('Наборы доступны в TUN на Android, Android TV и Windows. Личные правила можно использовать без Premium.','Presets require TUN on Android, Android TV or Windows. Personal rules work without Premium.')}</p><a class="lab-link" href="${manual}#apps">${t('Как устроены режимы','How presets work')} →</a>`)
+ const diagram=split.querySelector('.diagram')
+ diagram.className='lab-box lab-routes'
+
+ routes(diagram)
+ const dpi=$('.trace')
+ dpi.insertAdjacentHTML('beforeend',`<div class="strategy"><div class="lab-label">${t('Стратегия сети','Network strategy')}</div>${pill('nets',['Wi-Fi','LTE'])}<button class="probe-dpi">${t('Подобрать стратегию','Find strategy')}</button><small role="status"></small></div>`)
+ let net=0
+ const tried=[false,false]
+ const strategy=()=>{
+  $('.strategy small').textContent=tried[net]?t('Для этой сети сохранён вариант ','Saved for this network · ')+(net?'B':'A')+t('. Ручной выбор важнее.','. Manual choice takes priority.'):t('Демо · Сеть ещё не проверена','Demo · No test for this network')
+ }
+ pick($('.nets'),i=>{net=i;strategy()})
+ $('.probe-dpi').onclick=()=>{tried[net]=true;strategy();animate($('.strategy small'))}
+ strategy()
+ $('.dpi .presets').addEventListener('click',()=>{$('.strategy').hidden=dpi.classList.contains('tunnel')})
+ const desk=$('#desktop')
+ desk.insertAdjacentHTML('afterbegin',pill('device-tabs',['Windows','Android','Android TV']))
+ desk.insertAdjacentHTML('beforeend',`<div class="platform-example" hidden></div>`)
+ const demo=$('.platform-example')
+ pick($('.device-tabs'),i=>{
+  desk.querySelector('.monitor').hidden=!!i;desk.querySelector('.choices').hidden=!!i
+  demo.hidden=!i;demo.replaceChildren()
+  if(!i)return
+  if(i===1){
+   demo.innerHTML=`<img class="lab-screen" alt="NEIX Android" src="assets/app/${t('ru','en')}-on.${document.body.dataset.format||'jpg'}"><div><div class="kicker">Android · APK</div><h3>${t('Загрузка в фоне','Background download')}</h3><p>${t('Обновление может продолжиться при выключенном экране. Если сервер поддерживает докачку, прогресс сохранится. Установку подтверждаете вы.','An update can download with the screen off. Resume works on supported servers. You confirm installation.')}</p><progress value="38" max="100"></progress><output>38%</output><button class="lab-link">${t('Продолжить в демо','Resume demo')}</button></div>`
+   demo.querySelector('button').onclick=e=>{e.currentTarget.disabled=true;const bar=demo.querySelector('progress');const timer=setInterval(()=>{if(!bar.isConnected){clearInterval(timer);return}bar.value+=paused?62:4;demo.querySelector('output').textContent=bar.value+'%';if(bar.value===100){clearInterval(timer);demo.querySelector('output').textContent=t('Готово к установке · Демо','Ready to install · Demo')}},115)}
+  }else{
+   demo.innerHTML=`<div class="tv-shell"><img class="brand" alt="NEIX" src="assets/brand.svg"><div><b>${t('Управление с пульта','Remote control')}</b><p>${t('Демо · Стрелки и Enter','Demo · Arrows and Enter')}</p>${pill('tv-cities',cities)}</div><button class="tv-power" aria-label="VPN" aria-pressed="true">${icon('power')}</button><output></output></div>`
+   const power=$('.tv-power'),list=$('.tv-cities');let chosen=0
+   function tune(){demo.querySelector('output').textContent=power.getAttribute('aria-pressed')==='true'?cities[chosen]+' · VPN':t('Отключено','Offline')}
+   pick(list,n=>{chosen=n;tune()})
+   power.onclick=()=>{power.setAttribute('aria-pressed',String(power.getAttribute('aria-pressed')!=='true'));tune()}
+   list.onkeydown=e=>{const dir={ArrowUp:-1,ArrowDown:1,ArrowLeft:-1,ArrowRight:1}[e.key];if(dir){e.preventDefault();const n=([...list.children].indexOf(e.target)+dir+3)%3;list.children[n].focus()}}
+   tune()
+  }
+  animate(demo)
+ })
+ const privacy=$('#privacy')
+ privacy.insertAdjacentHTML('beforeend',`<div class="privacy-lab lab-box"><div><div class="kicker">Android · ${t('Демо','Demo')}</div><h3>${t('Центр конфиденциальности','Privacy center')}</h3><p>${t('Посмотрите, какие данные и приложения остаются вне туннеля. Параметры на устройстве не меняются.','Explore what stays outside the tunnel. This will not change device settings.')}</p><output class="lab-note" aria-live="polite"></output></div><div>${[t('DNS через VPN','DNS via VPN'),t('Банк вне VPN · VPN Atlas','Bank outside VPN · VPN Atlas'),t('Блокировать без VPN','Block without VPN'),t('Делиться диагностикой качества','Share quality diagnostics')].map((v,i)=>`<label class="lab-toggle">${v}<input type="checkbox" ${i<2?'checked':''}></label>`).join('')}</div></div>`)
+ function protect(){
+  const [dns,atlas,block,share]=all('.privacy-lab input').map(x=>x.checked)
+  $('.privacy-lab output').textContent=[dns?t('DNS в туннеле.','DNS inside VPN.'):t('Системный DNS.','System DNS.'),!atlas?t('Банк через VPN.','Bank via VPN.'):block?t('У банка может не быть сети.','Bank may be offline.'):t('Банк видит обычный IP.','Bank sees your regular IP.'),share?t('Диагностика включена.','Sharing diagnostics.'):t('Диагностика выключена.','Diagnostics off.')].join(' ')
+ }
+ $('.privacy-lab').onchange=protect;protect()
+ $('#download').insertAdjacentHTML('beforeend',`<a class="lab-link" href="${page('download')}">${t('Инструкции по установке','Installation guide')} →</a>`)
+ $('#updates .second').href=page('changelog')
+ $('#plans .actions').insertAdjacentHTML('afterbegin',`<a class="lab-link" href="${page('premium')}#panel">${t('Попробовать панель','Explore dashboard')} →</a>`)
+ floating([['#top','↑'],['#features',t('Демо','Demo')],[page('premium'),'Premium'],['#download',dl]])
+ language($('.lang'))
+ const enter=new IntersectionObserver(rows=>{for(const r of rows)if(r.isIntersecting){r.target.classList.add('appear');enter.unobserve(r.target)}})
+ all('.lab-box,.entries a,.tv-shell').forEach(n=>enter.observe(n))
+ if(location.hash)document.fonts.ready.then(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'}))
 })()

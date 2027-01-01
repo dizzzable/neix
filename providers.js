@@ -1,7 +1,8 @@
 'use strict'
 const en=(new URLSearchParams(location.search).get('lang')||document.documentElement.lang)==='en'
 const t=(ru,eng)=>en?eng:ru
-const home=(en?'en.html':'index.html')+'#top'
+const prefix=document.body.hasAttribute('data-nested')?'../':''
+const home=prefix+(en?'en.html':'index.html')+'#top'
 document.documentElement.lang=t('ru','en')
 document.title='NEIX · '+t('Документация для провайдеров','Provider documentation')
 const text=t('Скопировать','Copy')
@@ -17,7 +18,7 @@ const block=(title,id)=>`<div class="snippet"><div><span>${title}</span><button 
 const start=t('Подключите NEIX','Integrate NEIX')
 const provider=t('Провайдерам','For providers')
 document.querySelector('#guide').innerHTML=`
-<div class="top"><div class="wrap"><a href="${home}"><img class="brand" alt="NEIX" src="assets/brand.svg"></a>
+<div class="top"><div class="wrap"><a href="${home}"><img class="brand" alt="NEIX" src="${prefix}assets/brand.svg"></a>
 <a class="lang" href="?lang=${en?'ru':'en'}">${en?'RU':'EN'}</a>
 ${link(portal,t('Вход в Premium','Premium login'))}</div></div>
 <main class="wrap">
@@ -118,6 +119,7 @@ profile-update-interval: 12
 profile-web-page-url: https://account.example.org/
 support-url: https://example.org/help
 subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expire=1893456000`
+window.mountGuide()
 for(const button of document.querySelectorAll('[data-source]')){
  let timer
  button.onclick=async()=>{
@@ -147,7 +149,7 @@ $('.checks').onchange=update
 update()
 const language=$('.lang')
 function position(){
- language.href=t('providers-en.html','providers.html')+location.hash
+ language.href=(prefix?t('en.html','index.html'):t('providers-en.html','providers.html'))+location.hash
  for(const a of document.querySelectorAll('.toc a')){
   if(a.hash===location.hash)a.setAttribute('aria-current','location')
   else a.removeAttribute('aria-current')
