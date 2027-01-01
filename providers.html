@@ -78,9 +78,9 @@
   }
 }</pre>
 <p>Срабатывает первое совпадение. В тестере SRR проверьте оба запроса и один другой клиент, чтобы убедиться, что его ответ не изменился. Версию в условие добавлять не нужно.</p>
-<div class="snippet"><div><span>Тестовый запрос Android</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/0.9.5/Android
+<div class="snippet"><div><span>Тестовый запрос Android</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/0.9.6/Android
 Accept: */*</pre></div>
-<p>Повторите с <code>NEIX/0.9.5/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">Справочник SRR ↗</a></p></section>
+<p>Повторите с <code>NEIX/0.9.6/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">Справочник SRR ↗</a></p></section>
 <section id="3x-ui"><h2>3x-ui</h2><ol><li>В настройках подписки проверьте, что включён сервер подписок (<code>subEnable</code>). Определите его публичный HTTPS-домен, порт и путь <code>subPath</code>. Настраивайте адрес выдачи подписки отдельно от входа администратора.</li><li>Включите нужные входящие подключения и тестового клиента. В карточке клиента проверьте Sub ID. Для нескольких серверов одного абонента используйте одинаковый Sub ID. У разных абонентов идентификаторы должны различаться.</li><li>Скопируйте персональную ссылку обычной подписки из панели. Начните со списка ссылок Base64 (<code>subEncrypt</code>). Путь зависит от установки. Если используется обратный прокси, сохраните путь и заголовки ответа.</li><li>Откройте ссылку через «+» в NEIX. Если в браузере видна HTML-страница, это нормально. Сам клиент должен получить список, без параметров <code>?html=1</code> или <code>?view=html</code>. Для JSON используйте отдельную JSON-ссылку панели и проверьте все серверы.</li></ol><div class="snippet"><div><span>Пример структуры URL</span></div><pre tabindex="0" id="path">https://sub.example.org/your-path/DEMO_SUB_ID</pre></div><p>Замените домен, путь и идентификатор значениями из своей панели. В старых версиях названия полей могут отличаться. <a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/subscription.mdx" target="_blank" rel="noopener noreferrer">Подписки 3x-ui ↗</a></p></section>
 <section id="button"><h2>Кнопка импорта</h2><p>Передайте персональный HTTPS-адрес целиком. Кодируйте его один раз, включая путь и параметры. После нажатия NEIX покажет окно подтверждения.</p>
 
@@ -116,7 +116,7 @@ subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expir
 <a class="back" href="index.html#top">← Вернуться к NEIX</a>
 </article></main></div>
 
-<script src="release.js"></script>
+<script src="release.js?v=0.9.6"></script>
 <script src="assets/qr.js"></script>
 <script src="providers.js"></script>
 </body></html>

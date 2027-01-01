@@ -1,5 +1,5 @@
 'use strict';
-window.NEIX_RELEASE={"version":"0.9.5","assets":{"x64-setup.exe":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_x64-setup.exe","x64-setup-offline.exe":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_x64-setup-offline.exe","android_universal.apk":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_android_universal.apk","aarch64.dmg":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_aarch64.dmg","x64.dmg":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_x64.dmg","amd64.AppImage":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_amd64.AppImage","amd64.deb":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX_0.9.5_amd64.deb","rpm":"https://github.com/dizzzable/neix/releases/download/v0.9.5/NEIX-0.9.5-1.x86_64.rpm"},"notes":[{"tag":"v0.9.5","summary":"Конфиденциальность и восстановление VPN на Android · NEIX DPI и работа сети · Подписки и Premium · Интерфейс","date":"2026-12-30"},{"tag":"v0.9.4","summary":"Автовыбор сервера и восстановление VPN · Диагностика · Premium и NEIX Connect · Интерфейс","date":"2026-12-28"},{"tag":"v0.9.3","summary":"NEIX Connect и Premium · Проверка серверов · VPN, маршруты и интерфейс · Обновления","date":"2026-12-28"},{"tag":"v0.9.2","summary":"Исправления · NEIX Connect · для участников пилота","date":"2026-12-26"},{"tag":"v0.9.1","summary":"Личный кабинет и Connect · Уведомления · Исправления","date":"2026-12-26"},{"tag":"v0.9.0","summary":"NEIX Connect · Первое знакомство и Premium · Исправления и расход памяти · Установка","date":"2026-12-24"}]}
+window.NEIX_RELEASE={"version":"0.9.6","assets":{"x64-setup.exe":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_x64-setup.exe","x64-setup-offline.exe":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_x64-setup-offline.exe","android_universal.apk":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_android_universal.apk","aarch64.dmg":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_aarch64.dmg","x64.dmg":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_x64.dmg","amd64.AppImage":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_amd64.AppImage","amd64.deb":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX_0.9.6_amd64.deb","rpm":"https://github.com/dizzzable/neix/releases/download/v0.9.6/NEIX-0.9.6-1.x86_64.rpm"},"notes":[{"tag":"v0.9.6","summary":"Обновления и восстановление VPN на Android · Приложения и конфиденциальность · Личный кабинет · Стабильность и интерфейс","date":"2027-01-01"},{"tag":"v0.9.5","summary":"Конфиденциальность и восстановление VPN на Android · NEIX DPI и работа сети · Подписки и Premium · Интерфейс","date":"2026-12-30"},{"tag":"v0.9.4","summary":"Автовыбор сервера и восстановление VPN · Диагностика · Premium и NEIX Connect · Интерфейс","date":"2026-12-28"},{"tag":"v0.9.3","summary":"NEIX Connect и Premium · Проверка серверов · VPN, маршруты и интерфейс · Обновления","date":"2026-12-28"},{"tag":"v0.9.2","summary":"Исправления · NEIX Connect · для участников пилота","date":"2026-12-26"},{"tag":"v0.9.1","summary":"Личный кабинет и Connect · Уведомления · Исправления","date":"2026-12-26"}]}
 
 ;
 function makeScene(canvas){
@@ -675,14 +675,14 @@ const t=(ru,eng)=>en?eng:ru
 document.documentElement.lang=t('ru','en')
 document.title=theme==='silk'?t('NEIX — твой клиент на каждый день','NEIX — your everyday VPN client'):t('NEIX — бесплатный VPN-клиент','NEIX — free VPN client')
 const repo='https://github.com/dizzzable/neix'
-const version=window.NEIX_RELEASE?.version||'0.9.4', base=repo+'/releases/download/v'+version+'/'
+const version=window.NEIX_RELEASE?.version||''
 const packages=[
  ['Windows','10 / 11 · x64',[['.exe','x64-setup.exe'],[t('Офлайн','Offline'),'x64-setup-offline.exe']]],
  ['Android','7+ · Phone / TV',[['.apk','android_universal.apk']]],
  ['macOS','13+ · .dmg',[['Apple Silicon','aarch64.dmg'],['Intel','x64.dmg']]],
  ['Linux','x64',[['AppImage','amd64.AppImage'],['.deb','amd64.deb'],['.rpm','rpm']]]
 ]
-const url=f=>window.NEIX_RELEASE?.assets[f]||base+(f==='rpm'?`NEIX-${version}-1.x86_64.rpm`:`NEIX_${version}_${f}`)
+const url=f=>window.NEIX_RELEASE?.assets?.[f]||repo+'/releases/latest'
 const ua=navigator.userAgent
 const os=/android/i.test(ua)?1:/iphone|ipad|ipod/i.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1)?-1:/Win/.test(ua)?0:/Mac/.test(ua)?2:/Linux/.test(ua)?3:-1
 const paths={
@@ -800,7 +800,7 @@ $('#app').innerHTML=`<header><div class="shell"><a href="#top">${brand}</a><nav>
 <details><summary>${t('Как получить обновление?','How do I update?')}</summary><p>${t('NEIX проверяет подписанные обновления. Установщики также доступны на','NEIX checks for signed updates. Installers are also available on')} <a href="${repo}/releases/latest">GitHub Releases ↗</a></p></details>
 </section>${showcase?providers:''}</div></main>
 <footer class="shell"><a href="#top">${brand}</a>${showcase?`<a href="${manual}">${help}</a>${login}`:''}<a href="${repo}/blob/main/docs/privacy.md">${t('Приватность','Privacy')}</a><a href="${showcase?'#updates':repo+'/releases'}">${t('История версий','Releases')}</a><a href="${repo}">GitHub ↗</a></footer>
-<dialog><button aria-label="${t('Закрыть','Close')}">${icon('close')}</button><h3>NEIX · Android</h3><img src="assets/apk.svg" alt="QR Android APK"><a href="${url(packages[1][2][0][1])}">${dl} .apk</a></dialog>`
+<dialog><button aria-label="${t('Закрыть','Close')}">${icon('close')}</button><h3>NEIX · Android</h3><img src="assets/apk.svg?v=${version}" alt="QR Android APK"><a href="${url(packages[1][2][0][1])}">${dl} .apk</a></dialog>`
 
 all('.pane').forEach(el=>el.setAttribute('aria-hidden','true'))
 const menu=$('.menu'),header=$('header')
@@ -1094,7 +1094,7 @@ window.addEventListener('scroll',()=>{
  el($('#plans'),'afterend',`<section class="wide" id="updates"><div class="kicker">GitHub Releases</div>
  <h2>${t('История версий','Release history')}</h2><div class="entries"></div>
  <a class="second" href="${repo}/releases">${t('Все версии','All releases')} ↗</a></section>`)
- const english={'v0.9.4':'Server selection, VPN recovery, diagnostics, Premium and Connect','v0.9.3':'Server checks, VPN routing and interface improvements','v0.9.2':'Fixes and NEIX Connect pilot','v0.9.1':'Account portal, notifications and fixes'}
+ const english={'v0.9.6':'Android updates, per-app routing, account access and stability','v0.9.5':'Privacy, VPN recovery on Android, network and subscription improvements','v0.9.4':'Server selection, VPN recovery, diagnostics, Premium and Connect','v0.9.3':'Server checks, VPN routing and interface improvements','v0.9.2':'Fixes and NEIX Connect pilot','v0.9.1':'Account portal, notifications and fixes'}
  for(const row of window.NEIX_RELEASE.notes){
   const entry=document.createElement('a')
   entry.href=repo+'/releases/tag/'+row.tag

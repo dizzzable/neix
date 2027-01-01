@@ -78,9 +78,9 @@
   }
 }</pre>
 <p>The first matching rule wins. In the SRR tester, try both requests below, then check another client to ensure its response is unchanged. Keep version numbers out of the rule.</p>
-<div class="snippet"><div><span>Android test request</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/0.9.5/Android
+<div class="snippet"><div><span>Android test request</span></div><pre tabindex="0" id="ua">User-Agent: NEIX/0.9.6/Android
 Accept: */*</pre></div>
-<p>Repeat with <code>NEIX/0.9.5/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">SRR reference ↗</a></p></section>
+<p>Repeat with <code>NEIX/0.9.6/Windows</code>. <a href="https://docs.rw/learn-en/routing-rules/" target="_blank" rel="noopener noreferrer">SRR reference ↗</a></p></section>
 <section id="3x-ui"><h2>3x-ui</h2><ol><li>In subscription settings, check that the subscription server is enabled (<code>subEnable</code>). Identify its public HTTPS hostname, port and <code>subPath</code>. Use the subscription endpoint separately from your admin login.</li><li>Enable the relevant inbounds and a test client. Check the client’s Sub ID. Reuse it across that subscriber’s servers. Keep each subscriber’s ID distinct.</li><li>Copy the standard per-client subscription URL from your panel. Start with the Base64 list (<code>subEncrypt</code>). Paths vary by installation. A reverse proxy must preserve the path and response headers.</li><li>Use + in NEIX to import the URL. A browser may show an HTML page. The client should receive a list, without <code>?html=1</code> or <code>?view=html</code>. For JSON use the separate panel-generated JSON URL and verify all nodes.</li></ol><div class="snippet"><div><span>Example URL structure</span></div><pre tabindex="0" id="path">https://sub.example.org/your-path/DEMO_SUB_ID</pre></div><p>Replace the domain, path and identifier with your panel values. Field names may differ on older versions. <a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/subscription.mdx" target="_blank" rel="noopener noreferrer">3x-ui subscriptions ↗</a></p></section>
 <section id="button"><h2>Import button</h2><p>Pass the full personal HTTPS URL. Encode it once, including its path and query. NEIX asks the user to confirm the import.</p>
 
@@ -116,7 +116,7 @@ subscription-userinfo: upload=1048576; download=2097152; total=1073741824; expir
 <a class="back" href="en.html#top">← Back to NEIX</a>
 </article></main></div>
 
-<script src="release.js"></script>
+<script src="release.js?v=0.9.6"></script>
 <script src="assets/qr.js"></script>
 <script src="providers.js"></script>
 </body></html>
