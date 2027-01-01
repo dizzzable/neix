@@ -1,0 +1,68 @@
+name: Refresh neix.cc downloads
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+  schedule:
+    # Recover missed events or releases whose assets finished uploading later.
+    - cron: '21 2,8,14,20 * * *'
+
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: neix-site-downloads
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository == 'dizzzable/neix' && (github.event_name != 'release' || !github.event.release.prerelease)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: gh-pages
+          path: site
+      - name: Test release selection and rehearse two upgrades
+        env:
+          SITE_DIR: site
+        run: node --test .github/scripts/sync-downloads.test.mjs
+      - name: Refresh all eight installers, history, documentation and QR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/sync-downloads.mjs site
+      - name: Publish only the validated download files
+        working-directory: site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git add -- index.html en.html providers.html providers-en.html landing.js release.js assets/apk.svg
+          if ! git diff --cached --quiet; then
+            git config user.name dizzzable
+            git config user.email 59171486+dizzzable@users.noreply.github.com
+            git commit -m 'Refresh stable NEIX downloads and Android QR'
+            git push origin HEAD:refs/heads/gh-pages
+          fi
+          # A push with GITHUB_TOKEN does not start the branch-based Pages build.
+          sha=$(git rev-parse HEAD)
+          endpoint="repos/$GITHUB_REPOSITORY/pages/builds"
+          last=$(gh api "$endpoint/latest" --jq '.commit + " " + .status')
+          if [[ "$last" == "$sha built" && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo 'Pages already serves the latest stable build.'
+            exit 0
+          fi
+          gh api -X POST "$endpoint" --silent
+          for n in {1..48}; do
+            sleep 5
+            last=$(gh api "$endpoint/latest" --jq '.commit + " " + .status')
+            if [[ "$last" == "$sha built" ]]; then echo "Pages built $sha"; exit 0; fi
+          done
+          echo "Pages did not finish building $sha" >&2
+          exit 1
